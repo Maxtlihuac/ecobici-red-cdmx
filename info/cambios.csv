@@ -93,3 +93,4 @@ detectado_utc,tipo,station_id,nombre,lat,lon,capacidad
 2026-11-29T01:15:12+00:00,capacidad,12,CE-417 Goya-Augusto Rodin,19.373447,-99.184465,15
 2026-11-29T01:25:15+00:00,capacidad,12,CE-417 Goya-Augusto Rodin,19.373447,-99.184465,27
 2026-12-03T08:10:27+00:00,capacidad,130,CE-268-269 Luis Donaldo Colosio - Av. Jesús García,19.442467,-99.151658,12
+2026-12-03T08:50:19+00:00,capacidad,130,CE-268-269 Luis Donaldo Colosio - Av. Jesús García,19.442467,-99.151658,68
