@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="es-MX"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>ECOBICI · Atlas de disponibilidad y laboratorio de reparto</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{--ink:#102f2b;--bg:#f7f6ee;--accent:#006b50;--hi:#c3f67b;--line:#c6d1c7;--muted:#435f59;--rust:#a34119}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.48 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1140px,92%);margin:auto;padding:22px 0}
+header,footer,.line,.axis,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header b,small,.mono,.axis,footer,.caption{font:600 13px/1.5 Consolas,monospace;letter-spacing:.02em}
+small{color:var(--accent);text-transform:uppercase;letter-spacing:.1em}
+header b{display:flex;align-items:center;gap:9px;font-size:16px}
+header span{font-size:14px}nav{display:flex;gap:4px;margin:18px 0 32px;border-block:1px solid var(--line)}
+a{color:var(--accent);text-underline-offset:4px}nav a{padding:13px 17px;text-decoration:none;font-weight:650;color:var(--ink)}
+nav a:hover,button:hover{box-shadow:inset 0 -3px #58ae84}nav a[aria-current]{color:var(--hi);background:var(--ink)}
+h1,h2,h3,p{margin:0}h1,h2{font-family:Georgia,serif;font-weight:400;letter-spacing:-.044em;line-height:1.06;text-wrap:balance}
+h1{font-size:clamp(36px,5vw,68px);margin:7px 0 12px}
+h2{font-size:clamp(28px,3vw,42px);margin-bottom:12px}p{max-width:78ch}
+.lead{font-size:clamp(16px,1.6vw,19px);margin-bottom:24px;max-width:80ch}
+button,select{font:inherit;min-height:44px;padding:8px 12px;color:var(--ink);background:white;border:1px solid #829b90;border-radius:6px;max-width:100%;cursor:pointer}
+button{font-weight:600}button[aria-pressed=true]{color:white;background:var(--accent);border-color:var(--accent)}
+select{width:100%;display:block;margin-top:5px;font-weight:500}label{font-weight:650;font-size:15px}
+input[type=range]{display:block;width:100%;height:32px;cursor:pointer;accent-color:var(--accent);margin:6px 0 0}
+:focus-visible{outline:3px solid #bb4913;outline-offset:3px}
+.twin,.lower,.filters,.duo,.stats{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.twin{grid-template-columns:1.06fr 1fr;align-items:stretch}
+.twin>*,.lower>*,.filters>*,.duo>*,.stats>*{min-width:0}
+.panel,article,.sheet,.card{border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.2vw,28px);background:#fff}
+article,.sheet{background:var(--ink);color:white;border:0}article .choices{display:flex;gap:6px;flex-wrap:wrap}
+article button[aria-pressed=true]{background:var(--hi);color:var(--ink)}article small,.sheet small,.sheet .caption{color:var(--hi)}
+#plane,#curve,#view{width:100%;display:block}#plane{max-height:450px;cursor:crosshair;touch-action:manipulation}
+.sheet{display:flex;flex-direction:column;justify-content:space-between;padding:18px}
+.sheet button{font-size:14px;background:transparent;color:white;border-color:#91b1a4}
+.sheet button[aria-pressed=true]{color:var(--ink);background:var(--hi)}.sheet :focus-visible,article :focus-visible{outline-color:#ffbf7a}
+.filters{gap:12px}.num,.number,.data strong,.big{font-weight:650;font-size:clamp(38px,4.2vw,60px);letter-spacing:-.055em;line-height:1.16;display:block}
+.number{margin-top:8px;color:var(--hi)}.data strong{font-size:34px;color:var(--accent)}
+#street{margin:10px 0 0;min-height:2.9em;color:var(--muted);font-size:14px}
+#bars{height:105px;display:grid;grid-template-columns:repeat(19,1fr);align-items:stretch;gap:3px;margin-top:15px;border-bottom:1px solid var(--muted);background:linear-gradient(transparent 49%,#dfe6dc 49% 50%,transparent 50%)}
+#bars button{padding:0;background:transparent;border:none;border-radius:0;display:flex;align-items:end;position:relative}
+#bars i{display:block;width:100%;border-radius:3px 3px 0 0;background:#589f83}
+#bars [aria-pressed=true]{background:#e2f5d0;outline:2px solid var(--ink)}#bars [aria-pressed=true] i{background:var(--ink)}
+.axis{margin-top:4px;font-size:12px}.note,.caption{color:var(--muted);font-size:14px}.note{margin-top:12px}
+#rate{display:flex;align-items:center;flex-wrap:wrap;gap:14px;margin:12px 0 0}
+#rate span{flex:1;min-width:140px}.rule{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
+.meter{height:12px;border-radius:4px;display:flex;background:#dce3db;margin:12px 0}
+#ok{background:var(--accent)}#unk,.marks .na{background:repeating-linear-gradient(130deg,#6b8177 0 2px,#f4f4f0 2px 5px)}
+#accessText{font-size:14px}#accessResult{margin-top:14px}.chapter,.lower{margin-top:30px}
+#view{background:#e2ecdf;border-radius:14px;fill:#286b5b}#view .sel{fill:#e95116;stroke:#421900;stroke-width:2}
+details{padding:18px 0;margin-top:22px;border-block:1px solid var(--line)}summary{font-weight:650;cursor:pointer}details p{margin-top:12px}
+footer{padding:24px 0}.answer{font-size:19px;padding:14px 18px;background:#e1efcd;border-left:4px solid var(--accent);margin-top:16px}
+#lab{--accent:#953a13}.duo{gap:14px;margin:12px 0}.card{padding:16px;border-top:5px solid var(--rust)}
+.card+ .card{border-top-color:#006955}.card strong{color:var(--rust)}.card+ .card strong{color:#006955}
+#lab .answer{background:#fbe7d8;min-height:5em;font-size:16px}.steps{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+#curve{margin-top:8px}.card p{font-size:15px}.stats{grid-template-columns:repeat(3,1fr);margin-top:20px;gap:12px}
+.stats b{display:block;font:normal 34px Georgia,serif}.stats div{border-top:2px solid var(--rust);padding:12px 0}
+#lab .sheet{background:#242c2c}#lab .sheet small{color:#ffc39d}
+#lab .sheet input{accent-color:#ffbf86}#lab .sheet button[aria-pressed=true]{background:#ffbf86;border-color:#ffbf86;color:#272921}
+@media(max-width:830px){.twin,.lower{grid-template-columns:1fr}.sheet{min-height:0}nav{display:grid;grid-template-columns:1fr 1fr;margin:12px 0 22px}nav a{padding:10px 6px;font-size:14px}.sheet{padding:14px}#plane{max-height:360px}header{gap:4px}header span{font-size:12px}.duo{gap:8px}.card{padding:10px}main{padding-top:14px}}
+@media(max-width:520px){.stats{grid-template-columns:1fr}.stats b{font-size:28px}.stats div{padding:6px 0}.filters{gap:8px}select{font-size:16px;padding-inline:4px}.card p{font-size:14px}.steps button{font-size:14px;padding:6px 9px}#lab .filters{grid-template-columns:1fr}.sheet small{font-size:12px}.twin{gap:12px}#bars{gap:2px}.number{font-size:34px}#lab .big{font-size:32px}}
+
+@media(forced-colors:active){button[aria-pressed=true],nav a[aria-current]{outline:3px solid Highlight}#bars i,.marks i{border:1px solid CanvasText}}
+#monitor label{display:block;margin-top:12px}#story .track{margin-top:24px}.sheet #plane{max-height:510px}
+#registry .filters{margin:16px 0 10px;grid-template-columns:1fr}#lab .sheet label{display:block}
+#lab .sheet .rule{border-color:#678075}#lab .sheet .caption{font-size:14px;color:#fff}
+#monitor .marks .na{background:repeating-linear-gradient(130deg,#526b61 0 2px,transparent 2px 5px)}
+@media(max-width:830px){.sheet #plane{max-height:360px}}
+@media(max-width:450px){#atlas .filters{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}.sheet button{font-size:13px;padding:6px}#atlas .sheet .line{gap:5px}#lab .card p{overflow-wrap:anywhere}}
+.track{height:54px;background:repeating-linear-gradient(90deg,#ffffff14 0 1px,transparent 1px 3.2%);border-bottom:2px solid #f3f9ed80;margin:20px 0 7px;position:relative}.track:before,.track:after{content:"";width:10px;height:10px;background:white;border-radius:50%;position:absolute;bottom:-6px}.track:after{right:0}#segment{position:absolute;left:15.016%;width:12.14%;height:100%;background:#c5fc8638;border:solid var(--hi);border-width:3px 2px 0}.axis{display:flex;justify-content:space-between;font:14px Consolas,monospace;margin:12px 0 20px}#explain{min-height:3.2em;margin-top:18px}.score{margin:0 0 17px}.marks{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;margin:7px 0}.marks i{height:27px;background:#b5c7bd;border-radius:2px}.marks .yes{background:#00754c}.marks .na{background:repeating-linear-gradient(130deg,#c4c9bf 0 2px,transparent 2px 5px)}
+#ranking{display:grid;grid-template-columns:repeat(auto-fit,minmax(219px,1fr));gap:6px;margin:12px 0}
+#ranking button{font:15px Consolas,monospace}#monitor{padding-top:24px;border-top:1px solid var(--line)}
+#story article{max-width:880px}#registry .panel{margin-top:18px}
+</style>
+<main><header><b><svg width="44" height="26" viewBox="0 0 44 26" aria-hidden="true" fill="none" stroke="#006b50" stroke-width="2.3" stroke-linejoin="round"><circle cx="9" cy="16" r="8"/><circle cx="35" cy="16" r="8"/><path d="M9 16 16 6 22 16H9M22 16 30 6H16L14 2H10M35 16 28 2H35"/></svg> ECOBICI / CDMX</b><span>Investigación independiente · Maximiliano Macías Herrera</span></header>
+<nav aria-label="Capítulos"><a href="#atlas">01 · Mapa por hora</a><a href="#story">02 · 38 segundos</a><a href="#lab">03 · Simulador</a><a href="#registry">04 · Expansión</a></nav>
+<noscript>Activa JavaScript para usar el mapa y reproducir el experimento. Los datos se incluyen en este archivo.</noscript>
+<section id="atlas">
+<small>Observaciones · 3 al 12 de diciembre de 2026</small>
+<h1>¿A qué hora faltan bicis?</h1>
+<p class="lead">Elige una hora y una de las 20 zonas seleccionadas por su escasez de bicicletas en noviembre. Cada círculo muestra con qué frecuencia volvió a ocurrir en diciembre.</p>
+<div class="twin">
+<div class="sheet"><div class="line"><small id="clock"></small><button id="zoom" aria-pressed="false">Acercar zona</button></div>
+<svg id="plane" viewBox="0 0 490 432" role="img" aria-label="Mapa de veinte zonas. Usa los controles de zona y hora para consultar los valores."></svg>
+<div class="caption">● Estación &nbsp; ◯ Zona &nbsp; ◎ Selección</div><p style="font-size:14px">Un círculo más grande indica más lecturas vacías en esa hora. Toca un círculo para elegir la zona. Acércate para separar las que se traslapan.</p></div>
+<div class="panel"><div class="filters"><label>Zona de estudio<select id="zone"></select></label><label>Hora local<select id="hour"></select></label></div>
+<p id="street"></p>
+<div aria-live="polite" aria-atomic="true"><div id="rate"></div><p id="disabled" class="note"></p></div>
+<div id="bars" role="group" aria-label="Lecturas por hora. También puedes usar el selector de hora."></div><div class="axis"><span>05 h</span><span>11 h</span><span>17 h</span><span>23 h</span></div>
+<input type="range" id="time" min="5" max="23" step="1" value="18" aria-label="Hora del día en CDMX">
+<div class="rule"><b>Si la zona entera estaba vacía, ¿había otra opción?</b>
+<p class="note">Ahora cuentan todas las horas. Compara la 453 y la 455 en la zona 2 a 500 m.</p>
+<div class="filters" style="margin-top:12px"><label>Estación de origen<select id="origin"></select></label><label>Radio en línea recta<select id="radius"><option value="500">500 m</option><option value="300">300 m</option></select></label></div>
+<div aria-live="polite"><div class="data" id="accessResult"></div><div class="meter" aria-hidden="true"><span id="ok"></span><span id="unk"></span></div><p id="accessText"></p></div></div></div></div>
+<p class="note">Las barras van de 0 a 100 %. Solo cuentan lecturas válidas del grupo completo, sin límite extra de antigüedad. El radio ignora obstáculos y rutas peatonales. En la barra horizontal, verde indica otra estación con bici, gris indica ninguna y rayas indican datos incompletos.</p>
+<details><summary>Consultar las 20 zonas a la hora elegida</summary><div id="ranking"></div></details>
+<section class="lower" id="monitor"><div><h2>¿Qué zonas vigilarías?</h2><p>Dos reglas eligen 20 grupos de estaciones cada una. ¿Cuántos superan el 5 % de lecturas sin bicicletas del 3 al 12 de diciembre?</p>
+<label for="age">Antigüedad máxima del reporte</label>
+<select id="age"><option value="0">Sin límite adicional</option><option value="240">4 horas</option><option value="120">2 horas</option><option value="60">1 hora</option><option value="30">30 minutos</option><option value="15">15 minutos</option></select></div>
+<div id="result" aria-live="polite"><div id="scores"></div><p class="note">Verde indica alerta, gris indica que no se superó el umbral y las rayas indican cobertura insuficiente. Cada marca representa un grupo.</p></div></section>
+<section><p class="answer" id="reading" aria-live="polite"></p></section>
+<details><summary>Cómo se obtuvo el resultado</summary>
+<p>Estudio exploratorio E12 y revisión E16. Entre 429 grupos se eligieron 20 por regla, sin repetir estaciones dentro de una misma lista. A ordena por retiros por hora-estación operativa del 1 al 28 de noviembre y C por la media de cuatro porcentajes semanales de capturas sin bicicletas del 1 al 28 de noviembre. Las listas quedan fijas al cambiar el filtro.</p>
+<p>Evaluación del 3 al 12 de diciembre de 2026, de 05:00 a 23:59 en CDMX. Cada grupo necesita al menos 1,824 de 2,280 lecturas válidas con sus estaciones operativas para retiro. Alerta significa que más del 5 % de esas lecturas muestran al grupo entero sin bicicletas. Al cambiar el filtro cambia la población evaluable. La regla C busca persistencia de la misma señal que se evalúa.</p>
+<p>Fuentes del corte del 13 de diciembre de 2026 · estados GBFS y viajes de ECOBICI, tablas de investigación de secuencia y antigüedad. El tramo verde reconstruye inventario suponiendo que no hubo movimientos ocultos. En noviembre, 763 de 13,323 intervalos entre capturas vacías tuvieron actividad registrada. Solo 564 cumplieron los controles para reconstruir la secuencia.</p>
+<p>Los retiros son viajes realizados. La demanda potencial y los efectos de redistribuir bicicletas quedan sin identificar. Las agrupaciones del estudio son geográficas.</p></details>
+
+</section>
+<section id="story" hidden>
+<small>Reconstrucción · Estación 455 · 24 de noviembre de 2026</small>
+<h1>Dos capturas en cero.<br>¿Hubo un retiro?</h1>
+<p class="lead">El 24 de noviembre de 2026, la estación 455 de ECOBICI aparecía vacía en dos consultas consecutivas. Combina los registros de disponibilidad con los movimientos de los viajes.</p>
+<section><article>
+<div class="line"><div><small id="label">Bicicletas en ambos extremos</small><div class="number" id="num">0 y 0</div></div>
+<div class="choices"><button aria-pressed="true" id="snap">Solo capturas</button><button aria-pressed="false" id="trips">Sumar viajes</button></div></div>
+<div class="track" aria-hidden="true"><div id="segment" hidden></div></div>
+<div class="axis"><span>20:05:06</span><span>20:10:19</span></div>
+<p id="explain" aria-live="polite">Las dos consultas registran cero bicicletas disponibles. Lo que ocurrió entre ellas sigue abierto.</p>
+</article></section>
+
+<p class="answer">Una foto con cero bicicletas describe un instante. Combinarla con los viajes permite recuperar parte de lo que pasó entre consultas. ¿Cuántas personas desistieron? Esos registros no lo dicen.</p>
+<p class="note">La duración supone que no hubo movimientos ocultos, cambios de estado ni eventos simultáneos en el intervalo. Los horarios corresponden a CDMX.</p>
+</section>
+<section id="lab" hidden><small>Simulación sintética · Red ficticia · Sprint 2A</small>
+<h1>La memoria del reparto</h1>
+<p class="lead">Dos redes reciben las mismas solicitudes. En una, A empieza con una bici y C con once. En la otra se intercambian. Iguala el reparto el día 8 y avanza al 9. ¿Qué recuerda la regla?</p>
+<div class="twin"><div class="sheet">
+<div class="filters"><label>Regla de reparto<select id="policy"><option value="D1">Igualar un día</option><option value="D7">Igualar siete días</option><option value="H">Solo retiros</option><option value="R25">25 % por tiempo vacío</option><option value="U">Siempre uniforme</option></select></label><label>Semilla de solicitudes<select id="seed"><option>501</option><option>502</option><option>503</option><option>504</option><option>505</option></select></label></div>
+<div class="rule"><small>Bicicletas al abrir en A · 42 días</small><svg id="curve" viewBox="0 0 470 220" role="img" aria-label="Inventario al abrir en A. La línea naranja representa el inicio con una bici y la verde el inicio con once. El selector de día da los valores exactos."></svg>
+<div class="caption"><span style="color:#ffad75">━ Inicio con 1</span> &nbsp; <span style="color:#8af2c8">┄ Inicio con 11</span></div><label for="day" id="daytitle"></label><input id="day" type="range" min="1" max="42" value="8">
+<div class="steps"><button data-day="7">Día 7</button><button data-day="8">Día 8</button><button data-day="9">Día 9</button><button data-day="15">Día 15</button></div></div>
+<p id="ruleInfo"></p></div>
+<div class="panel" aria-live="polite" aria-atomic="true"><small id="trial"></small><h2 id="wants"></h2><div id="cards" class="duo"></div>
+<div class="answer" id="memory"></div><p class="note">Un usuario de A puede tomar una bici en B. El servicio se atribuye al origen deseado y el retiro a la estación que entregó la bici.</p></div>
+</div>
+<div class="chapter"><small>Promedios de 500 pares por regla · Días 22 a 42</small><h2>¿Se sigue notando el arranque?</h2>
+<p>La brecha mide cuánto cambia el porcentaje de solicitudes de A que se atienden al empezar con once bicis en vez de una. Incluye a quienes consiguieron bici en B.</p>
+<div class="stats" id="means" aria-live="polite"></div><p id="cohort" class="note"></p>
+<p class="answer">Con la regla histórica, la brecha media fue de 44.52 puntos porcentuales. Dar un 25 % de peso al tiempo sin bicicletas la redujo a 0.11, con 0.74 traslados y 0.90 desvíos adicionales por mañana. Si ambas redes arrancaban parejas, la regla histórica completaba más viajes en promedio, 55.49 frente a 55.23.</p>
+<details><summary>Supuestos, controles y límites del experimento</summary>
+<p>En cada mañana de dos horas hay 60 bicicletas, diez orígenes y cuatro destinos de 17 anclajes. A y C esperan 12 solicitudes cada uno en promedio. Si falta una bicicleta, la persona intenta usar la estación vecina con probabilidad de 50 %. Tras la jornada las bicis vuelven a donde se retiraron. No hay viajes encadenados.</p>
+<p>Durante siete días se conserva el arranque. Después se permiten hasta seis traslados por mañana. Las cuotas se redondean por mayores restos y los empates usan el mismo azar en cada par. Siete mañanas iguales sustituyen toda la ventana bajo estos supuestos. La coincidencia posterior se produce por construcción.</p>
+<p>La primera comparación usa las semillas 1 a 500. Los dos ensayos posteriores de corrección usan 501 a 1000. Cambiar la duración de la memoria o el redondeo modifica la persistencia. Falta contrastar costos equivalentes y observaciones intermitentes. La red es ficticia y las cifras no estiman la demanda, las decisiones del operador ni el impacto de una intervención en CDMX.</p></details></div></section>
+<section class="chapter" id="registry" hidden><small>04 · Registro del 4 de octubre de 2026</small><h1>424 sitios antes de la expansión</h1><div class="lower"><div><p>Explora el pronóstico registrado. Los puntos representan ubicaciones modeladas. La apertura de cada estación y su uso real requieren verificación posterior.</p><div class="filters"><label>Alcaldía<select id="borough"><option>Iztapalapa</option><option>Iztacalco</option><option>Tlalpan</option></select></label></div>
+<label for="site" id="siteName"></label><input id="site" type="range" min="1" value="1" step="1">
+<div class="panel" id="pred" aria-live="polite"></div></div><div><svg viewBox="0 0 400 330" role="img" id="view" aria-label="Distribución geográfica de los sitios modelados de la alcaldía elegida. El seleccionado aparece en naranja."></svg><p class="caption">Norte arriba. Coordenadas de los sitios del registro. La escala cambia por alcaldía. La selección se ordena por pronóstico de mayor a menor.</p></div></div></section>
+
+
+<footer><span>Proyecto independiente · México</span><a href="https://github.com/Maxtlihuac/ecobici-red-cdmx">Repositorio en GitHub ↗</a></footer></main>
+
+
+<script>
+const $=id=>document.getElementById(id)
+function show(on){
+ $('snap').setAttribute('aria-pressed',!on);$('trips').setAttribute('aria-pressed',on)
+ $('segment').hidden=!on
+ $('label').textContent=on?'Disponibilidad reconstruida':'Bicicletas en ambos extremos'
+ $('num').textContent=on?'38 segundos':'0 y 0'
+ $('explain').textContent=on?'Devolución a las 20:05:53 y retiro a las 20:06:31. La franja marca el tiempo con una bicicleta según la reconstrucción. Las capturas por sí solas ocultaban ese retiro.':'Las dos consultas registran cero bicicletas disponibles. Lo que ocurrió entre ellas sigue abierto.'
+}
+$('snap').onclick=()=>show(false);$('trips').onclick=()=>show(true)
+const counts=__COUNTS__
+function score(){
+ const age=$('age').value
+ $('scores').innerHTML=counts[age].map(([n,y],i)=>'<div class="score"><strong>'+['A · Más retiros','C · Mayor escasez previa'][i]+'</strong><div class="marks" aria-hidden="true">'+('<i class="yes"></i>').repeat(y)+'<i></i>'.repeat(n-y)+'<i class="na"></i>'.repeat(20-n)+'</div>'+(n?y+(y===1?' alerta entre ':' alertas entre ')+n+(n===1?' grupo evaluable':' grupos evaluables'):'Ningún grupo evaluable')+' · '+(20-n)+' sin cobertura suficiente</div>').join('')
+ $('reading').textContent=age==='0'?'La escasez previa identificó más grupos que volvieron a quedar vacíos. Prueba exigir reportes de hasta 15 minutos y revisa cuántos grupos puedes seguir evaluando.':age==='15'?'Con este filtro ningún grupo de C alcanza la cobertura mínima. La comparación queda indeterminada. Interpretar el resultado como cero alertas ocultaría la falta de datos.':'Al exigir reportes recientes quedan fuera grupos completos. Compara los denominadores antes de decidir qué regla funciona mejor.'
+}
+$('age').onchange=score;score()
+const origins=__ORIGINS__,sites=__POINTS__
+const sel=(k,x)=>$(k).add(new Option(x,x))
+for(let i=1;i<=20;i++)$('zone').add(new Option('Zona '+i,i))
+function access(){
+ const [,,id,n,y,m]=origins.find(r=>r[0]===+$('zone').value&&r[1]===+$('radius').value&&r[2]===$('origin').value)
+ $('accessResult').innerHTML='<strong>'+y+' de '+n+'</strong>lecturas con una bici fuera del grupo desde la estación '+id
+ $('ok').style.width=100*y/n+'%';$('unk').style.width=100*m/n+'%'
+ $('accessText').textContent='En '+(n-y-m)+' lecturas no se encontró otra opción. En '+m+' faltó información para decidir.'
+}
+function zone(){
+ $('origin').replaceChildren()
+ origins.filter(r=>r[0]===+$('zone').value&&r[1]===500).forEach(r=>sel('origin',r[2]))
+ access()
+}
+$('zone').onchange=zone;$('origin').onchange=access;$('radius').onchange=access
+$('zone').value=2;zone();$('origin').value='453';access()
+let list=[]
+function map(){
+ const index=+$('site').value-1,p=list[index]
+ $('siteName').textContent='Posición '+(index+1)+' de '+list.length+' · sitio '+p[0]
+ $('pred').innerHTML='<div class="data"><strong>'+p[4].toFixed(1)+'</strong>viajes previstos al día</div>Intervalo del modelo al 80 % · '+p[5].toFixed(1)+' a '+p[6].toFixed(1)+'<div class="caption">'+p[3].toFixed(5)+', '+p[2].toFixed(5)+'</div>'
+ const x=list.map(q=>q[2]),y=list.map(q=>q[3]),cx=(Math.min(...x)+Math.max(...x))/2,cy=(Math.min(...y)+Math.max(...y))/2
+ const scale=Math.min(360/(Math.max(...x)-Math.min(...x))/.944,275/(Math.max(...y)-Math.min(...y)))
+ function point(q,selected){return '<circle cx="'+(200+(q[2]-cx)*scale*.944)+'" cy="'+(165-(q[3]-cy)*scale)+'" r="'+(selected?8:3.8)+'" class="'+(selected?'sel':'')+'"/>'}
+ $('view').innerHTML='<text x="15" y="23">N</text>'+list.map(q=>point(q,false)).join('')+point(p,true)
+}
+function choose(){
+ list=sites.filter(q=>q[1]===$('borough').value).sort((a,b)=>b[4]-a[4])
+ $('site').max=list.length;$('site').value=1;map()
+}
+$('site').oninput=map;$('borough').onchange=choose;choose()
+
+const coords=__COORDS__, hours=__HOURS__
+const byId=new Map(coords.filter(c=>c[0]).map(c=>[c[0],c]))
+const groups=hours.map((_,i)=>origins.filter(r=>r[0]===i+1&&r[1]===500).map(r=>byId.get(r[2])))
+const avg=(a,k)=>a.reduce((s,p)=>s+p[k],0)/a.length
+const centers=groups.map(g=>['',avg(g,1),avg(g,2)])
+const pad=n=>String(n).padStart(2,'0')
+let zoom=false, pins=[]
+const hourLabel=h=>pad(h)+':00 – '+pad(h)+':59'
+const percent=([n,e])=>(100*e/n).toFixed(1)+' %'
+function drawNetwork(z,t){
+ const focus=centers[z],w=490,h=432,km=zoom?3.5:15.8
+ const scale=h/km
+ const mid=zoom?focus:['',(Math.min(...coords.map(p=>p[1]))+Math.max(...coords.map(p=>p[1])))/2,19.40756]
+ const project=p=>[w/2+(p[1]-mid[1])*104.97*scale,h/2-(p[2]-mid[2])*111.2*scale]
+ const dot=([x,y],r,c,more='')=>'<circle cx="'+x.toFixed(2)+'" cy="'+y.toFixed(2)+'" r="'+r+'" fill="'+c+'" '+more+'/>'
+ let s=''
+ for(let x=w/2%scale;x<w;x+=scale)s+='<path d="M'+x+' 0v432" stroke="#ffffff11"/>'
+ for(let y=h/2%scale;y<h;y+=scale)s+='<path d="M0 '+y+'h490" stroke="#ffffff11"/>'
+ s+=coords.map(p=>dot(project(p),zoom?4:2.3,'#97b6a8')).join('')
+ pins=centers.map((p,i)=>[...project(p),i])
+ const mark=([x,y,i])=>{
+   const [n,e]=hours[i][t],r=4+Math.sqrt(e/n)*(zoom?26:8)
+   const tip='Zona '+(i+1)+' · '+percent([n,e])
+   return '<g><title>'+tip+'</title>'+dot([x,y],r.toFixed(2),i===z?'#ffb37a':'#c3f67b','fill-opacity=".82" stroke="#09211f" stroke-width="1.5"')+
+    (i===z?dot([x,y],r+4,'none','stroke="white" stroke-width="2"'):'')+'</g>'
+ }
+ s+=pins.filter(p=>p[2]!==z).map(mark).join('')+mark(pins[z])
+ let [x,y]=pins[z],tx=x<245?8:352,ty=Math.max(52,Math.min(y-31,355))
+ s+='<g fill="white" font-family="Consolas,monospace" font-size="16"><path stroke="white" d="M'+x+' '+y+'L'+(x<245?tx+130:tx)+' '+(ty+14)+'"/><rect x="'+tx+'" y="'+ty+'" width="130" height="28" rx="5" fill="#fff8df"/><text x="'+(tx+8)+'" y="'+(ty+20)+'" fill="#102f2b">Z'+pad(z+1)+' · '+percent(hours[z][t])+'</text>'
+ s+='<text x="455" y="28">N</text><path d="M460 35l-7 20 7-5 7 5Z"/><path stroke="white" stroke-width="3" d="M16 408v6h'+scale*(zoom ? 0.5 : 2)+'v-6" fill="none"/><text x="16" y="400">'+(zoom?'500 m':'2 km')+'</text></g>'
+ $('plane').innerHTML=s
+}
+function drawHour(){
+ const z=+$('zone').value-1,h=+$('hour').value,t=h-5
+ const [n,e,d]=hours[z][t]
+ $('clock').textContent=hourLabel(h)+' · CDMX'
+ $('time').value=h
+ $('time').setAttribute('aria-valuetext',hourLabel(h))
+ $('street').textContent=groups[z].map(p=>p[3].replace(/^CE-/, '')).join(' · ')
+ $('rate').innerHTML='<b class="num">'+percent([n,e])+'</b><span>Zona '+(z+1)+' sin bicicletas en '+e+' de '+n+' lecturas válidas a esta hora.</span>'
+ $('disabled').textContent='En '+d+' de esas '+e+' lecturas había bicis inhabilitadas. De 120 capturas previstas, '+(120-n)+' no se pudieron evaluar.'
+ $('bars').innerHTML=hours[z].map(([n,e],i)=>'<button type="button" tabindex="-1" aria-label="'+hourLabel(i+5)+' · '+percent([n,e])+'" title="'+hourLabel(i+5)+' · '+percent([n,e])+'" aria-pressed="'+(i===t)+'"><i style="height:'+100*e/n+'%"></i></button>').join('')
+ $('ranking').replaceChildren()
+ hours.forEach((series,i)=>{
+   const b=document.createElement('button'), [valid,empty]=series[t]
+   b.textContent='Z'+pad(i+1)+' · '+empty+'/'+valid+' · '+percent(series[t])
+   b.onclick=()=>{changeZone(i+1);$('zone').focus()}
+   $('ranking').append(b)
+ })
+ drawNetwork(z,t)
+}
+function changeZone(id){$('zone').value=id;zone();drawHour()}
+$('plane').onclick=ev=>{
+ const pt=new DOMPoint(ev.clientX,ev.clientY).matrixTransform($('plane').getScreenCTM().inverse())
+ const dist=p=>Math.hypot(pt.x-p[0],pt.y-p[1])
+ const p=pins.slice().sort((a,b)=>dist(a)-dist(b))[0]
+ if(dist(p)<30)changeZone(p[2]+1)
+}
+$('zoom').onclick=()=>{
+ zoom=!zoom;$('zoom').setAttribute('aria-pressed',zoom)
+ $('zoom').textContent=zoom?'Ver toda la red':'Acercar zona';drawHour()
+}
+for(let h=5;h<=23;h++)$('hour').add(new Option(hourLabel(h),h))
+$('hour').value=18
+$('zone').onchange=()=>changeZone($('zone').value)
+$('hour').onchange=drawHour
+$('time').oninput=()=>{$('hour').value=$('time').value;drawHour()}
+$('bars').onclick=ev=>{
+ const i=Array.from($('bars').children).indexOf(ev.target.closest('button'))
+ if(i>=0){$('hour').value=i+5;drawHour()}
+}
+drawHour()
+function chapter(){
+ const page=['#story','#lab','#registry'].includes(location.hash)?location.hash:'#atlas'
+ document.querySelectorAll('nav a').forEach(a=>{
+   const active=a.hash===page
+   $(a.hash.slice(1)).hidden=!active
+   if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')
+ })
+ window.scrollTo(0,0)
+}
+window.addEventListener('hashchange',chapter)
+chapter()
+
+</script>
+<script>
+__MOTOR__
+</script>
+<script>
+const reference=__REFERENCE__
+const policyText={
+ D1:'Solo el día 8 se reparten seis bicis por origen. El día 9 vuelve la regla de retiros de los siete días previos.',
+ D7:'Del día 8 al 14 se reparten seis bicis por origen. El día 15 vuelve la regla histórica con toda la ventana renovada.',
+ H:'Desde el día 8, el objetivo de cada origen es proporcional a sus retiros en los siete días previos.',
+ R25:'Desde el día 8 se ponderan los retiros al 75 % y los minutos sin bicicletas al 25 %. Sin minutos vacíos solo cuentan los retiros.',
+ U:'Desde el día 8, el objetivo es seis bicicletas en cada origen todas las mañanas.'
+}
+let traces
+function resetLab(){
+ const key=$('policy').value,seed=+$('seed').value
+ const tape=Lab.generate(Lab.scenarios.base,seed)
+ traces=[1,11].map(first=>Lab.run(Lab.scenarios.base,tape,key,first).hist)
+ $('ruleInfo').textContent=policyText[key]
+ const c=reference.find(r=>r.rule===key)
+ $('means').innerHTML=[[c.brecha.toFixed(2)+' pp','brecha de servicio en A'],[c.viajes.toFixed(2),'viajes por mañana en la red'],[c.movimientos.toFixed(2),'traslados por mañana en la red']].map(([v,t])=>'<div><b>'+v+'</b>'+t+'</div>').join('')
+ $('cohort').textContent=$('policy').selectedOptions[0].text+' · Semillas '+c.start+' a '+(c.start+499)+'. Servicio en A de '+c.A1.toFixed(2)+' % al iniciar con una y '+c.A11.toFixed(2)+' % al iniciar con once. La semilla individual solo cambia la gráfica superior.'
+ dayView()
+}
+function dayView(){
+ const d=+$('day').value,k=d-1,key=$('policy').value
+ const now=traces.map(h=>h[k]),[a,b]=now
+ $('daytitle').textContent='Día '+d+' de 42'
+ document.querySelectorAll('[data-day]').forEach(btn=>btn.setAttribute('aria-pressed',+btn.dataset.day===d))
+ $('trial').textContent='Día '+d+' · Semilla '+$('seed').value+' · Una trayectoria por red'
+ $('wants').textContent=a.want[0]+(a.want[0]===1?' solicitud en A':' solicitudes en A')
+ $('cards').innerHTML=now.map((r,i)=>'<div class="card"><b>'+(i?'Inicio con 11':'Inicio con 1')+'</b><strong class="big">'+r.start[0]+'</strong>al abrir hoy en A<p class="rule">'+r.direct[0]+' atendidas en A<br>'+(r.served[0]-r.direct[0])+' vía B<br>'+(r.want[0]-r.served[0])+' sin servicio</p><p class="rule">'+r.k[0]+' retiros en A<br>'+r.moves+' traslados en la red</p></div>').join('')
+ let hint='Las redes conservan su inventario inicial hasta el día 7. Los retiros de esta semana alimentan las decisiones posteriores.'
+ if(d>=8){
+   const uniform=key==='U'||key==='D1'&&d===8||key==='D7'&&d<15
+   if(uniform)hint='Ambas redes abren con seis bicis en cada origen. '+(key==='D1'?'Avanza al día 9. Seis de los siete días que usará la regla todavía son distintos.':'Las mismas solicitudes encuentran el mismo inventario.')
+   else{
+     const pickups=traces.map(h=>h.slice(k-7,k).reduce((n,r)=>n+r.k[0],0))
+     hint='En los siete días previos, A registró '+pickups[0]+' y '+pickups[1]+' retiros. Las cuotas de hoy son '+a.target[0]+' y '+b.target[0]+'. '
+     hint+=key==='D7'?'Las historias que usa la regla ya son idénticas.':key==='D1'&&d===9?'La mañana uniforme del día 8 igualó las bicis. Quedaron seis días de historia diferente.':'La red puede mover hasta seis bicicletas por mañana para acercarse a sus cuotas.'
+   }
+ }
+ $('memory').textContent=hint
+ const x=i=>28+10.2*i,top=Math.max(14,...traces.flatMap(h=>h.map(r=>r.start[0]))),y=n=>186-163*n/top
+ let svg='<g font-family="Consolas,monospace" font-size="14" fill="white">'
+ for(const n of [0,6,top])svg+='<path stroke="#607773" d="M26 '+y(n)+'H452"/><text x="2" y="'+(y(n)+4)+'">'+n+'</text>'
+ for(const n of [1,8,15,22,29,36,42])svg+='<text x="'+x(n-1)+'" text-anchor="middle" y="211">'+n+'</text>'
+ svg+='<path stroke="white" d="M'+x(k)+' 8V188"/>'
+ traces.forEach((h,i)=>{
+  const color=i?'#8af2c8':'#ffad75'
+  svg+='<polyline points="'+h.map((r,j)=>x(j)+','+y(r.start[0])).join(' ')+'" stroke="'+color+'" fill="none" stroke-width="'+(i?3:4)+'" '+(i?'stroke-dasharray="5 4"':'')+'/><circle cx="'+x(k)+'" cy="'+y(h[k].start[0])+'" r="'+(i?4:8)+'" fill="'+color+'" stroke="#242c2c"/>'
+ })
+ $('curve').innerHTML=svg+'</g>'
+}
+document.querySelectorAll('[data-day]').forEach(btn=>btn.onclick=()=>{$('day').value=btn.dataset.day;dayView()})
+$('day').oninput=dayView
+$('seed').onchange=resetLab
+$('policy').onchange=resetLab
+resetLab()
+</script>
+</html>
