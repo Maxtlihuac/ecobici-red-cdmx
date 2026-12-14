@@ -1,0 +1,7 @@
+{
+  "last_updated": "2026-01-01T12:01:00Z",
+  "data": {"stations": [
+    {"station_id":"01","num_vehicles_available":0,"is_installed":true,"is_renting":true,"last_reported":"2026-01-01T12:00:00Z"},
+    {"station_id":"02","num_vehicles_available":3,"is_installed":true,"is_renting":true,"last_reported":"2026-01-01T11:30:00Z"}
+  ]}
+}
