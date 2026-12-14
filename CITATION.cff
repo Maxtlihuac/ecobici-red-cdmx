@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "Please cite the software and the original data providers separately."
+title: "ECOBICI CDMX — Between snapshots"
+type: software
+authors:
+  - family-names: "Macías Herrera"
+    given-names: "Maximiliano"
+repository-code: "https://github.com/Maxtlihuac/ecobici-red-cdmx"

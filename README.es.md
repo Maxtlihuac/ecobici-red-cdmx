@@ -1,6 +1,31 @@
-# ecobici-red-cdmx
+# ECOBICI CDMX · Entre dos capturas
 
-*[English version](README.md)*
+[**Abrir el atlas interactivo**](https://maxtlihuac.github.io/ecobici-red-cdmx/) · [**Probar el simulador**](https://maxtlihuac.github.io/ecobici-red-cdmx/#lab)
+
+[English](README.md) · [Explorador sin conexión](docs/index.html) · [Datos y método](audit_sample/README.md) · [Contribuir](CONTRIBUTING.md)
+
+**¿Qué pierde de vista una red de bicicletas cuando decide a partir de los viajes que pudo atender?** La estación 455 apareció vacía en dos capturas consecutivas. Entre ellas hubo una devolución y un retiro, separados por 38 segundos. Reproduce la secuencia, compara criterios de vigilancia y explora 424 sitios modelados antes de la expansión.
+
+[![Un par sintético. En A se pasa de 1 y 11 bicis a 6 en ambos casos y luego a 2 y 11.](docs/pair.svg)](https://maxtlihuac.github.io/ecobici-red-cdmx/#lab)
+
+**Prueba el experimento.** Descarga [el atlas interactivo](docs/index.html) con **Download raw file** en GitHub y ábrelo sin conexión. En **Simulador**, pasa del día 8 al 9. Las dos redes reciben las mismas solicitudes. Tras una mañana con igual inventario, seis días previos aún influyen en el reparto. Cambia a **Igualar siete días** para sustituir ese historial. [Supuestos y reproducción](lab/README.md).
+
+**Explora los datos observados.** En **Mapa por hora**, compara las estaciones 453 y 455 de la zona 2 a 500 m. Durante las mismas 462 lecturas vacías, desde la primera se observaron cero alternativas y desde la segunda hubo una opción en 258 lecturas. En cinco casos faltaron datos desde la 455. Las distancias son en línea recta.
+
+Ejecuta la auditoría con Python 3.11 o posterior sin instalar paquetes.
+
+```bash
+python bikeshare_audit.py
+python inspect_feed.py audit_sample/synthetic/status.json
+python -m unittest -v test_audit
+python scripts/verificar_registro.py
+```
+
+En el corte exploratorio del 3 al 12 de diciembre de 2026, 16 de 20 grupos seleccionados por escasez previa superaron el umbral de alerta, frente a 1 de 20 seleccionados por uso. **Al exigir reportes de hasta 15 minutos, ninguno de los 20 grupos de escasez tuvo cobertura suficiente.** La persistencia observada orienta la vigilancia. Siguen abiertas las preguntas sobre demanda potencial, desatención histórica y efectos del reparto.
+
+## Registro de expansión y modelos de octubre
+
+Los resultados históricos que siguen conservan sus supuestos. Las estimaciones dependen del modelo y los cambios entre viajes admiten varias explicaciones.
 
 **Diseño de la red de Ecobici con demanda censurada y un registro público de predicciones para la expansión de 2026.**
 
@@ -30,9 +55,7 @@ planear en zonas sin historia.
 **Cómo se validará:** cuando las estaciones aparezcan en el feed y en los datos abiertos mensuales,
 (1) por alcaldía, viajes/día reales contra ambas anclas; (2) por estación real, la predicción del sitio
 registrado más cercano (<300 m): cobertura del intervalo 80% y captura de demanda del top-20%;
-(3) comparación contra una regla simple (cercanía a Metro/Metrobús + ciclovía). La demanda real de las
-estaciones nuevas se medirá corrigiendo por censura (tiempo vacías o llenas) con la captura del estado
-de este repositorio.
+(3) comparación contra una regla simple (cercanía a Metro/Metrobús + ciclovía). La demanda potencial se estimará bajo supuestos de censura usando los estados de las estaciones. Los intentos fallidos siguen sin observarse.
 
 ![Sitios registrados](registro/mapa_registro.png)
 
@@ -43,12 +66,12 @@ de todas las estaciones (bicis disponibles, dañadas, anclajes libres) en la ram
 en `info/cambios.csv` cada alta, baja o cambio de capacidad: así se detecta cuándo abre cada estación nueva.
 GitHub no garantiza el horario exacto; se esperan retrasos y huecos ocasionales.
 
-## Resultados hasta ahora
+## Resultados históricos de los modelos
 
 | Etapa | Hallazgo |
 | --- | --- |
-| Reconstrucción (ene–sep 2026) | 13.9 M viajes; ~3,900 bicis rebalanceadas en camión por día, reconstruidas por cadena de cada bici. |
-| Demanda censurada | Retiros observados 50,832/día; demanda estimada 53,793/día (+5.8%); retiros perdidos 370–4,141/día. |
+| Reconstrucción (ene–sep 2026) | 13.9 M viajes; ~3,900 cambios de ubicación inferidos al día entre viajes. Se desconocen el medio de transporte y la intervención del operador. |
+| Demanda censurada | Retiros observados 50,832/día; demanda estimada 53,793/día (+5.8%); déficit estimado por el modelo de 370–4,141/día. |
 | Demanda censurada, método de la tesis (`run_bayes.py`) | Aprendizaje bayesiano en malla con demanda binomial negativa y verosimilitud de cola en ventanas con agotamiento. Fuera de muestra (entrena ene–jun, prueba jul–sep): mejor puntaje logarítmico en retiros (−0.8129 vs. −0.8148 ingenuo y −0.8221 descartando ventanas censuradas); intervalos 80% cubren 81.6%. Retiros latentes 55,409/día vs. 50,887 implícitos en los viajes (+8.9%). |
 | Ranking de sitios (validación espacial) | Un modelo de gradient boosting captura 28.8% de la demanda con el top-20%, igual que una regla simple (29.0%); oráculo 38.7%. |
 | Ola de expansión 2023→2024 (120 estaciones) | Modelo 28.9% vs. regla simple 27.6% (diferencia no significativa). Los modelos subestimaron 12–21% el nivel de demanda de estaciones nuevas → factor de corrección 1.198. |
@@ -59,9 +82,9 @@ dimensionamiento (demanda censurada, corrección de nivel, intervalos) y en el r
 ## Método
 
 1. **Cadenas por bici** (`src/chains.py`): si un viaje termina en A y el siguiente de esa bici empieza en
-   B ≠ A, hubo una reubicación. Con eso se reconstruyen cotas del inventario por estación cada 10 min.
-2. **Demanda censurada** (`run_censored.py`): sólo se cuentan retiros cuando seguro había bici y devoluciones
-   cuando seguro había anclaje; tasa por estación × hora con Gamma-Poisson jerárquico. Adapta el tratamiento
+   B ≠ A, los registros sugieren un cambio de ubicación. Con eso se reconstruyen cotas del inventario por estación cada 10 min.
+2. **Demanda censurada** (`run_censored.py`): sólo se cuentan retiros cuando el modelo indica disponibilidad y devoluciones
+   cuando el modelo indica un anclaje libre; tasa por estación × hora con Gamma-Poisson jerárquico. Adapta el tratamiento
    de censura endógena de la tesis *Diseño y evaluación de una política de reposición multiproducto sensible a
    liquidez para nanostores* (Gamón Guerrero y Macías Herrera, UNAM, 2026).
 3. **Contexto** (`src/context.py`): Censo 2020 por AGEB, DENUE, GTFS, infraestructura ciclista.
