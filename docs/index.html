@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="es-MX"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>ECOBICI · Atlas de disponibilidad y laboratorio de reparto</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{--ink:#102f2b;--bg:#f7f6ee;--accent:#006b50;--hi:#c3f67b;--line:#c6d1c7;--muted:#435f59;--rust:#a34119}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.48 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1140px,92%);margin:auto;padding:22px 0}
+header,footer,.line,.axis,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header b,small,.mono,.axis,footer,.caption{font:600 13px/1.5 Consolas,monospace;letter-spacing:.02em}
+small{color:var(--accent);text-transform:uppercase;letter-spacing:.1em}
+header b{display:flex;align-items:center;gap:9px;font-size:16px}
+header span{font-size:14px}nav{display:flex;gap:4px;margin:18px 0 32px;border-block:1px solid var(--line)}
+a{color:var(--accent);text-underline-offset:4px}nav a{padding:13px 17px;text-decoration:none;font-weight:650;color:var(--ink)}
+nav a:hover,button:hover{box-shadow:inset 0 -3px #58ae84}nav a[aria-current]{color:var(--hi);background:var(--ink)}
+h1,h2,h3,p{margin:0}h1,h2{font-family:Georgia,serif;font-weight:400;letter-spacing:-.044em;line-height:1.06;text-wrap:balance}
+h1{font-size:clamp(36px,5vw,68px);margin:7px 0 12px}
+h2{font-size:clamp(28px,3vw,42px);margin-bottom:12px}p{max-width:78ch}
+.lead{font-size:clamp(16px,1.6vw,19px);margin-bottom:24px;max-width:80ch}
+button,select{font:inherit;min-height:44px;padding:8px 12px;color:var(--ink);background:white;border:1px solid #829b90;border-radius:6px;max-width:100%;cursor:pointer}
+button{font-weight:600}button[aria-pressed=true]{color:white;background:var(--accent);border-color:var(--accent)}
+select{width:100%;display:block;margin-top:5px;font-weight:500}label{font-weight:650;font-size:15px}
+input[type=range]{display:block;width:100%;height:32px;cursor:pointer;accent-color:var(--accent);margin:6px 0 0}
+:focus-visible{outline:3px solid #bb4913;outline-offset:3px}
+.twin,.lower,.filters,.duo,.stats{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.twin{grid-template-columns:1.06fr 1fr;align-items:stretch}
+.twin>*,.lower>*,.filters>*,.duo>*,.stats>*{min-width:0}
+.panel,article,.sheet,.card{border:1px solid var(--line);border-radius:16px;padding:clamp(16px,2.2vw,28px);background:#fff}
+article,.sheet{background:var(--ink);color:white;border:0}article .choices{display:flex;gap:6px;flex-wrap:wrap}
+article button[aria-pressed=true]{background:var(--hi);color:var(--ink)}article small,.sheet small,.sheet .caption{color:var(--hi)}
+#plane,#curve,#view{width:100%;display:block}#plane{max-height:450px;cursor:crosshair;touch-action:manipulation}
+.sheet{display:flex;flex-direction:column;justify-content:space-between;padding:18px}
+.sheet button{font-size:14px;background:transparent;color:white;border-color:#91b1a4}
+.sheet button[aria-pressed=true]{color:var(--ink);background:var(--hi)}.sheet :focus-visible,article :focus-visible{outline-color:#ffbf7a}
+.filters{gap:12px}.num,.number,.data strong,.big{font-weight:650;font-size:clamp(38px,4.2vw,60px);letter-spacing:-.055em;line-height:1.16;display:block}
+.number{margin-top:8px;color:var(--hi)}.data strong{font-size:34px;color:var(--accent)}
+#street{margin:10px 0 0;min-height:2.9em;color:var(--muted);font-size:14px}
+#bars{height:105px;display:grid;grid-template-columns:repeat(19,1fr);align-items:stretch;gap:3px;margin-top:15px;border-bottom:1px solid var(--muted);background:linear-gradient(transparent 49%,#dfe6dc 49% 50%,transparent 50%)}
+#bars button{padding:0;background:transparent;border:none;border-radius:0;display:flex;align-items:end;position:relative}
+#bars i{display:block;width:100%;border-radius:3px 3px 0 0;background:#589f83}
+#bars [aria-pressed=true]{background:#e2f5d0;outline:2px solid var(--ink)}#bars [aria-pressed=true] i{background:var(--ink)}
+.axis{margin-top:4px;font-size:12px}.note,.caption{color:var(--muted);font-size:14px}.note{margin-top:12px}
+#rate{display:flex;align-items:center;flex-wrap:wrap;gap:14px;margin:12px 0 0}
+#rate span{flex:1;min-width:140px}.rule{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
+.meter{height:12px;border-radius:4px;display:flex;background:#dce3db;margin:12px 0}
+#ok{background:var(--accent)}#unk,.marks .na{background:repeating-linear-gradient(130deg,#6b8177 0 2px,#f4f4f0 2px 5px)}
+#accessText{font-size:14px}#accessResult{margin-top:14px}.chapter,.lower{margin-top:30px}
+#view{background:#e2ecdf;border-radius:14px;fill:#286b5b}#view .sel{fill:#e95116;stroke:#421900;stroke-width:2}
+details{padding:18px 0;margin-top:22px;border-block:1px solid var(--line)}summary{font-weight:650;cursor:pointer}details p{margin-top:12px}
+footer{padding:24px 0}.answer{font-size:19px;padding:14px 18px;background:#e1efcd;border-left:4px solid var(--accent);margin-top:16px}
+#lab{--accent:#953a13}.duo{gap:14px;margin:12px 0}.card{padding:16px;border-top:5px solid var(--rust)}
+.card+ .card{border-top-color:#006955}.card strong{color:var(--rust)}.card+ .card strong{color:#006955}
+#lab .answer{background:#fbe7d8;min-height:5em;font-size:16px}.steps{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+#curve{margin-top:8px}.card p{font-size:15px}.stats{grid-template-columns:repeat(3,1fr);margin-top:20px;gap:12px}
+.stats b{display:block;font:normal 34px Georgia,serif}.stats div{border-top:2px solid var(--rust);padding:12px 0}
+#lab .sheet{background:#242c2c}#lab .sheet small{color:#ffc39d}
+#lab .sheet input{accent-color:#ffbf86}#lab .sheet button[aria-pressed=true]{background:#ffbf86;border-color:#ffbf86;color:#272921}
+@media(max-width:830px){.twin,.lower{grid-template-columns:1fr}.sheet{min-height:0}nav{display:grid;grid-template-columns:1fr 1fr;margin:12px 0 22px}nav a{padding:10px 6px;font-size:14px}.sheet{padding:14px}#plane{max-height:360px}header{gap:4px}header span{font-size:12px}.duo{gap:8px}.card{padding:10px}main{padding-top:14px}}
+@media(max-width:520px){.stats{grid-template-columns:1fr}.stats b{font-size:28px}.stats div{padding:6px 0}.filters{gap:8px}select{font-size:16px;padding-inline:4px}.card p{font-size:14px}.steps button{font-size:14px;padding:6px 9px}#lab .filters{grid-template-columns:1fr}.sheet small{font-size:12px}.twin{gap:12px}#bars{gap:2px}.number{font-size:34px}#lab .big{font-size:32px}}
+
+@media(forced-colors:active){button[aria-pressed=true],nav a[aria-current]{outline:3px solid Highlight}#bars i,.marks i{border:1px solid CanvasText}}
+#monitor label{display:block;margin-top:12px}#story .track{margin-top:24px}.sheet #plane{max-height:510px}
+#registry .filters{margin:16px 0 10px;grid-template-columns:1fr}#lab .sheet label{display:block}
+#lab .sheet .rule{border-color:#678075}#lab .sheet .caption{font-size:14px;color:#fff}
+#monitor .marks .na{background:repeating-linear-gradient(130deg,#526b61 0 2px,transparent 2px 5px)}
+@media(max-width:830px){.sheet #plane{max-height:360px}}
+@media(max-width:450px){#atlas .filters{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}.sheet button{font-size:13px;padding:6px}#atlas .sheet .line{gap:5px}#lab .card p{overflow-wrap:anywhere}}
+.track{height:54px;background:repeating-linear-gradient(90deg,#ffffff14 0 1px,transparent 1px 3.2%);border-bottom:2px solid #f3f9ed80;margin:20px 0 7px;position:relative}.track:before,.track:after{content:"";width:10px;height:10px;background:white;border-radius:50%;position:absolute;bottom:-6px}.track:after{right:0}#segment{position:absolute;left:15.016%;width:12.14%;height:100%;background:#c5fc8638;border:solid var(--hi);border-width:3px 2px 0}.axis{display:flex;justify-content:space-between;font:14px Consolas,monospace;margin:12px 0 20px}#explain{min-height:3.2em;margin-top:18px}.score{margin:0 0 17px}.marks{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;margin:7px 0}.marks i{height:27px;background:#b5c7bd;border-radius:2px}.marks .yes{background:#00754c}.marks .na{background:repeating-linear-gradient(130deg,#c4c9bf 0 2px,transparent 2px 5px)}
+#ranking{display:grid;grid-template-columns:repeat(auto-fit,minmax(219px,1fr));gap:6px;margin:12px 0}
+#ranking button{font:15px Consolas,monospace}#monitor{padding-top:24px;border-top:1px solid var(--line)}
+#story article{max-width:880px}#registry .panel{margin-top:18px}
+</style>
+<main><header><b><svg width="44" height="26" viewBox="0 0 44 26" aria-hidden="true" fill="none" stroke="#006b50" stroke-width="2.3" stroke-linejoin="round"><circle cx="9" cy="16" r="8"/><circle cx="35" cy="16" r="8"/><path d="M9 16 16 6 22 16H9M22 16 30 6H16L14 2H10M35 16 28 2H35"/></svg> ECOBICI / CDMX</b><span>Investigación independiente · Maximiliano Macías Herrera</span></header>
+<nav aria-label="Capítulos"><a href="#atlas">01 · Mapa por hora</a><a href="#story">02 · 38 segundos</a><a href="#lab">03 · Simulador</a><a href="#registry">04 · Expansión</a></nav>
+<noscript>Activa JavaScript para usar el mapa y reproducir el experimento. Los datos se incluyen en este archivo.</noscript>
+<section id="atlas">
+<small>Observaciones · 3 al 12 de diciembre de 2026</small>
+<h1>¿A qué hora faltan bicis?</h1>
+<p class="lead">Elige una hora y una de las 20 zonas seleccionadas por su escasez de bicicletas en noviembre. Cada círculo muestra con qué frecuencia volvió a ocurrir en diciembre.</p>
+<div class="twin">
+<div class="sheet"><div class="line"><small id="clock"></small><button id="zoom" aria-pressed="false">Acercar zona</button></div>
+<svg id="plane" viewBox="0 0 490 432" role="img" aria-label="Mapa de veinte zonas. Usa los controles de zona y hora para consultar los valores."></svg>
+<div class="caption">● Estación &nbsp; ◯ Zona &nbsp; ◎ Selección</div><p style="font-size:14px">Un círculo más grande indica más lecturas vacías en esa hora. Toca un círculo para elegir la zona. Acércate para separar las que se traslapan.</p></div>
+<div class="panel"><div class="filters"><label>Zona de estudio<select id="zone"></select></label><label>Hora local<select id="hour"></select></label></div>
+<p id="street"></p>
+<div aria-live="polite" aria-atomic="true"><div id="rate"></div><p id="disabled" class="note"></p></div>
+<div id="bars" role="group" aria-label="Lecturas por hora. También puedes usar el selector de hora."></div><div class="axis"><span>05 h</span><span>11 h</span><span>17 h</span><span>23 h</span></div>
+<input type="range" id="time" min="5" max="23" step="1" value="18" aria-label="Hora del día en CDMX">
+<div class="rule"><b>Si la zona entera estaba vacía, ¿había otra opción?</b>
+<p class="note">Ahora cuentan todas las horas. Compara la 453 y la 455 en la zona 2 a 500 m.</p>
+<div class="filters" style="margin-top:12px"><label>Estación de origen<select id="origin"></select></label><label>Radio en línea recta<select id="radius"><option value="500">500 m</option><option value="300">300 m</option></select></label></div>
+<div aria-live="polite"><div class="data" id="accessResult"></div><div class="meter" aria-hidden="true"><span id="ok"></span><span id="unk"></span></div><p id="accessText"></p></div></div></div></div>
+<p class="note">Las barras van de 0 a 100 %. Solo cuentan lecturas válidas del grupo completo, sin límite extra de antigüedad. El radio ignora obstáculos y rutas peatonales. En la barra horizontal, verde indica otra estación con bici, gris indica ninguna y rayas indican datos incompletos.</p>
+<details><summary>Consultar las 20 zonas a la hora elegida</summary><div id="ranking"></div></details>
+<section class="lower" id="monitor"><div><h2>¿Qué zonas vigilarías?</h2><p>Dos reglas eligen 20 grupos de estaciones cada una. ¿Cuántos superan el 5 % de lecturas sin bicicletas del 3 al 12 de diciembre?</p>
+<label for="age">Antigüedad máxima del reporte</label>
+<select id="age"><option value="0">Sin límite adicional</option><option value="240">4 horas</option><option value="120">2 horas</option><option value="60">1 hora</option><option value="30">30 minutos</option><option value="15">15 minutos</option></select></div>
+<div id="result" aria-live="polite"><div id="scores"></div><p class="note">Verde indica alerta, gris indica que no se superó el umbral y las rayas indican cobertura insuficiente. Cada marca representa un grupo.</p></div></section>
+<section><p class="answer" id="reading" aria-live="polite"></p></section>
+<details><summary>Cómo se obtuvo el resultado</summary>
+<p>Estudio exploratorio E12 y revisión E16. Entre 429 grupos se eligieron 20 por regla, sin repetir estaciones dentro de una misma lista. A ordena por retiros por hora-estación operativa del 1 al 28 de noviembre y C por la media de cuatro porcentajes semanales de capturas sin bicicletas del 1 al 28 de noviembre. Las listas quedan fijas al cambiar el filtro.</p>
+<p>Evaluación del 3 al 12 de diciembre de 2026, de 05:00 a 23:59 en CDMX. Cada grupo necesita al menos 1,824 de 2,280 lecturas válidas con sus estaciones operativas para retiro. Alerta significa que más del 5 % de esas lecturas muestran al grupo entero sin bicicletas. Al cambiar el filtro cambia la población evaluable. La regla C busca persistencia de la misma señal que se evalúa.</p>
+<p>Fuentes del corte del 13 de diciembre de 2026 · estados GBFS y viajes de ECOBICI, tablas de investigación de secuencia y antigüedad. El tramo verde reconstruye inventario suponiendo que no hubo movimientos ocultos. En noviembre, 763 de 13,323 intervalos entre capturas vacías tuvieron actividad registrada. Solo 564 cumplieron los controles para reconstruir la secuencia.</p>
+<p>Los retiros son viajes realizados. La demanda potencial y los efectos de redistribuir bicicletas quedan sin identificar. Las agrupaciones del estudio son geográficas.</p></details>
+
+</section>
+<section id="story" hidden>
+<small>Reconstrucción · Estación 455 · 24 de noviembre de 2026</small>
+<h1>Dos capturas en cero.<br>¿Hubo un retiro?</h1>
+<p class="lead">El 24 de noviembre de 2026, la estación 455 de ECOBICI aparecía vacía en dos consultas consecutivas. Combina los registros de disponibilidad con los movimientos de los viajes.</p>
+<section><article>
+<div class="line"><div><small id="label">Bicicletas en ambos extremos</small><div class="number" id="num">0 y 0</div></div>
+<div class="choices"><button aria-pressed="true" id="snap">Solo capturas</button><button aria-pressed="false" id="trips">Sumar viajes</button></div></div>
+<div class="track" aria-hidden="true"><div id="segment" hidden></div></div>
+<div class="axis"><span>20:05:06</span><span>20:10:19</span></div>
+<p id="explain" aria-live="polite">Las dos consultas registran cero bicicletas disponibles. Lo que ocurrió entre ellas sigue abierto.</p>
+</article></section>
+
+<p class="answer">Una foto con cero bicicletas describe un instante. Combinarla con los viajes permite recuperar parte de lo que pasó entre consultas. ¿Cuántas personas desistieron? Esos registros no lo dicen.</p>
+<p class="note">La duración supone que no hubo movimientos ocultos, cambios de estado ni eventos simultáneos en el intervalo. Los horarios corresponden a CDMX.</p>
+</section>
+<section id="lab" hidden><small>Simulación sintética · Red ficticia · Sprint 2A</small>
+<h1>La memoria del reparto</h1>
+<p class="lead">Dos redes reciben las mismas solicitudes. En una, A empieza con una bici y C con once. En la otra se intercambian. Iguala el reparto el día 8 y avanza al 9. ¿Qué recuerda la regla?</p>
+<div class="twin"><div class="sheet">
+<div class="filters"><label>Regla de reparto<select id="policy"><option value="D1">Igualar un día</option><option value="D7">Igualar siete días</option><option value="H">Solo retiros</option><option value="R25">25 % por tiempo vacío</option><option value="U">Siempre uniforme</option></select></label><label>Semilla de solicitudes<select id="seed"><option>501</option><option>502</option><option>503</option><option>504</option><option>505</option></select></label></div>
+<div class="rule"><small>Bicicletas al abrir en A · 42 días</small><svg id="curve" viewBox="0 0 470 220" role="img" aria-label="Inventario al abrir en A. La línea naranja representa el inicio con una bici y la verde el inicio con once. El selector de día da los valores exactos."></svg>
+<div class="caption"><span style="color:#ffad75">━ Inicio con 1</span> &nbsp; <span style="color:#8af2c8">┄ Inicio con 11</span></div><label for="day" id="daytitle"></label><input id="day" type="range" min="1" max="42" value="8">
+<div class="steps"><button data-day="7">Día 7</button><button data-day="8">Día 8</button><button data-day="9">Día 9</button><button data-day="15">Día 15</button></div></div>
+<p id="ruleInfo"></p></div>
+<div class="panel" aria-live="polite" aria-atomic="true"><small id="trial"></small><h2 id="wants"></h2><div id="cards" class="duo"></div>
+<div class="answer" id="memory"></div><p class="note">Un usuario de A puede tomar una bici en B. El servicio se atribuye al origen deseado y el retiro a la estación que entregó la bici.</p></div>
+</div>
+<div class="chapter"><small>Promedios de 500 pares por regla · Días 22 a 42</small><h2>¿Se sigue notando el arranque?</h2>
+<p>La brecha mide cuánto cambia el porcentaje de solicitudes de A que se atienden al empezar con once bicis en vez de una. Incluye a quienes consiguieron bici en B.</p>
+<div class="stats" id="means" aria-live="polite"></div><p id="cohort" class="note"></p>
+<p class="answer">Con la regla histórica, la brecha media fue de 44.52 puntos porcentuales. Dar un 25 % de peso al tiempo sin bicicletas la redujo a 0.11, con 0.74 traslados y 0.90 desvíos adicionales por mañana. Si ambas redes arrancaban parejas, la regla histórica completaba más viajes en promedio, 55.49 frente a 55.23.</p>
+<details><summary>Supuestos, controles y límites del experimento</summary>
+<p>En cada mañana de dos horas hay 60 bicicletas, diez orígenes y cuatro destinos de 17 anclajes. A y C esperan 12 solicitudes cada uno en promedio. Si falta una bicicleta, la persona intenta usar la estación vecina con probabilidad de 50 %. Tras la jornada las bicis vuelven a donde se retiraron. No hay viajes encadenados.</p>
+<p>Durante siete días se conserva el arranque. Después se permiten hasta seis traslados por mañana. Las cuotas se redondean por mayores restos y los empates usan el mismo azar en cada par. Siete mañanas iguales sustituyen toda la ventana bajo estos supuestos. La coincidencia posterior se produce por construcción.</p>
+<p>La primera comparación usa las semillas 1 a 500. Los dos ensayos posteriores de corrección usan 501 a 1000. Cambiar la duración de la memoria o el redondeo modifica la persistencia. Falta contrastar costos equivalentes y observaciones intermitentes. La red es ficticia y las cifras no estiman la demanda, las decisiones del operador ni el impacto de una intervención en CDMX.</p></details></div></section>
+<section class="chapter" id="registry" hidden><small>04 · Registro del 4 de octubre de 2026</small><h1>424 sitios antes de la expansión</h1><div class="lower"><div><p>Explora el pronóstico registrado. Los puntos representan ubicaciones modeladas. La apertura de cada estación y su uso real requieren verificación posterior.</p><div class="filters"><label>Alcaldía<select id="borough"><option>Iztapalapa</option><option>Iztacalco</option><option>Tlalpan</option></select></label></div>
+<label for="site" id="siteName"></label><input id="site" type="range" min="1" value="1" step="1">
+<div class="panel" id="pred" aria-live="polite"></div></div><div><svg viewBox="0 0 400 330" role="img" id="view" aria-label="Distribución geográfica de los sitios modelados de la alcaldía elegida. El seleccionado aparece en naranja."></svg><p class="caption">Norte arriba. Coordenadas de los sitios del registro. La escala cambia por alcaldía. La selección se ordena por pronóstico de mayor a menor.</p></div></div></section>
+
+
+<footer><span>Proyecto independiente · México</span><a href="https://github.com/Maxtlihuac/ecobici-red-cdmx">Repositorio en GitHub ↗</a></footer></main>
+
+
+<script>
+const $=id=>document.getElementById(id)
+function show(on){
+ $('snap').setAttribute('aria-pressed',!on);$('trips').setAttribute('aria-pressed',on)
+ $('segment').hidden=!on
+ $('label').textContent=on?'Disponibilidad reconstruida':'Bicicletas en ambos extremos'
+ $('num').textContent=on?'38 segundos':'0 y 0'
+ $('explain').textContent=on?'Devolución a las 20:05:53 y retiro a las 20:06:31. La franja marca el tiempo con una bicicleta según la reconstrucción. Las capturas por sí solas ocultaban ese retiro.':'Las dos consultas registran cero bicicletas disponibles. Lo que ocurrió entre ellas sigue abierto.'
+}
+$('snap').onclick=()=>show(false);$('trips').onclick=()=>show(true)
+const counts={"0":[[20,1],[20,16]],"15":[[6,0],[0,null]],"30":[[12,1],[1,1]],"60":[[17,1],[6,4]],"120":[[18,1],[15,11]],"240":[[19,1],[19,15]]}
+function score(){
+ const age=$('age').value
+ $('scores').innerHTML=counts[age].map(([n,y],i)=>'<div class="score"><strong>'+['A · Más retiros','C · Mayor escasez previa'][i]+'</strong><div class="marks" aria-hidden="true">'+('<i class="yes"></i>').repeat(y)+'<i></i>'.repeat(n-y)+'<i class="na"></i>'.repeat(20-n)+'</div>'+(n?y+(y===1?' alerta entre ':' alertas entre ')+n+(n===1?' grupo evaluable':' grupos evaluables'):'Ningún grupo evaluable')+' · '+(20-n)+' sin cobertura suficiente</div>').join('')
+ $('reading').textContent=age==='0'?'La escasez previa identificó más grupos que volvieron a quedar vacíos. Prueba exigir reportes de hasta 15 minutos y revisa cuántos grupos puedes seguir evaluando.':age==='15'?'Con este filtro ningún grupo de C alcanza la cobertura mínima. La comparación queda indeterminada. Interpretar el resultado como cero alertas ocultaría la falta de datos.':'Al exigir reportes recientes quedan fuera grupos completos. Compara los denominadores antes de decidir qué regla funciona mejor.'
+}
+$('age').onchange=score;score()
+const origins=[[1,300,"673",461,307,0],[1,300,"671",461,0,0],[1,500,"673",461,404,20],[1,500,"671",461,431,5],[2,300,"454",462,0,0],[2,300,"455",462,0,0],[2,300,"453",462,0,0],[2,500,"454",462,252,0],[2,500,"455",462,258,5],[2,500,"453",462,0,0],[3,300,"682",440,0,0],[3,300,"681",440,262,0],[3,500,"682",440,239,0],[3,500,"681",440,341,0],[4,300,"240",623,393,0],[4,300,"198",623,0,0],[4,500,"240",623,541,0],[4,500,"198",623,544,5],[5,300,"199",447,0,0],[5,300,"202",447,169,13],[5,500,"199",447,365,41],[5,500,"202",447,363,0],[6,300,"688",178,0,0],[6,300,"687",178,0,0],[6,500,"688",178,0,0],[6,500,"687",178,172,0],[7,300,"456",385,0,0],[7,300,"459",385,71,0],[7,300,"458",385,0,0],[7,500,"456",385,153,0],[7,500,"459",385,199,0],[7,500,"458",385,181,5],[8,300,"229",303,0,0],[8,300,"235-236",303,35,0],[8,300,"221",303,35,0],[8,300,"451",303,88,0],[8,500,"229",303,155,0],[8,500,"235-236",303,127,0],[8,500,"221",303,180,8],[8,500,"451",303,141,0],[9,300,"220",369,0,0],[9,300,"213",369,106,0],[9,300,"227",369,78,0],[9,300,"219",369,106,0],[9,500,"220",369,253,13],[9,500,"213",369,244,0],[9,500,"227",369,225,0],[9,500,"219",369,240,0],[10,300,"367",118,59,0],[10,300,"366",118,0,0],[10,500,"367",118,117,0],[10,500,"366",118,109,1],[11,300,"537",89,0,0],[11,300,"536",89,0,0],[11,500,"537",89,70,0],[11,500,"536",89,74,0],[12,300,"200",221,48,0],[12,300,"201",221,0,0],[12,500,"200",221,211,0],[12,500,"201",221,209,0],[13,300,"462",369,116,0],[13,300,"463",369,0,0],[13,500,"462",369,185,0],[13,500,"463",369,239,0],[14,300,"297",94,0,0],[14,300,"296",94,0,0],[14,500,"297",94,94,0],[14,500,"296",94,94,0],[15,300,"464",253,0,0],[15,300,"242",253,0,0],[15,500,"464",253,99,83],[15,500,"242",253,176,5],[16,300,"375",52,47,0],[16,300,"628",52,0,0],[16,500,"375",52,52,0],[16,500,"628",52,52,0],[17,300,"684",135,0,0],[17,300,"683",135,0,0],[17,500,"684",135,110,0],[17,500,"683",135,113,0],[18,300,"667",181,0,0],[18,300,"672",181,0,0],[18,500,"667",181,162,0],[18,500,"672",181,128,0],[19,300,"263",92,0,0],[19,300,"256",92,71,0],[19,500,"263",92,92,0],[19,500,"256",92,92,0],[20,300,"678",141,0,0],[20,300,"677",141,0,0],[20,500,"678",141,52,13],[20,500,"677",141,93,13]],sites=[[0,"Iztapalapa",-99.10893,19.36556,152.13095,75.18346,265.04989],[1,"Iztapalapa",-99.09464,19.32215,122.70654,60.64185,213.78526],[2,"Iztapalapa",-99.10893,19.33572,120.99086,59.79396,210.79613],[3,"Iztapalapa",-99.10893,19.37912,118.21579,58.42251,205.96127],[4,"Iztacalco",-99.07179,19.4144,116.19841,57.42552,202.44649],[5,"Iztapalapa",-99.09464,19.35742,114.00059,56.33935,198.61734],[6,"Iztapalapa",-99.07464,19.31672,111.86682,55.28484,194.89979],[7,"Iztacalco",-99.12036,19.40354,106.14981,52.45948,184.93933],[8,"Iztapalapa",-99.06607,19.30587,100.91757,49.87369,175.82347],[9,"Iztapalapa",-99.08607,19.35742,113.82488,56.25251,198.31121],[10,"Iztapalapa",-99.08607,19.31944,99.2265,49.03796,172.87721],[11,"Iztapalapa",-99.08607,19.35471,110.05896,54.39139,191.75005],[12,"Iztapalapa",-99.00607,19.36556,107.3821,53.06848,187.08629],[13,"Iztacalco",-99.11179,19.38726,105.62688,52.20104,184.02826],[14,"Iztapalapa",-99.07464,19.35199,103.20308,51.0032,179.8054],[15,"Iztapalapa",-99.06322,19.34657,103.02879,50.91706,179.50175],[16,"Iztacalco",-99.06893,19.40354,101.75509,50.2876,177.28264],[17,"Iztapalapa",-99.03464,19.38455,110.95197,54.83272,193.30589],[18,"Iztacalco",-99.08322,19.40626,101.2212,50.02374,176.35247],[19,"Iztapalapa",-99.0175,19.3737,103.07524,50.94002,179.58266],[20,"Iztapalapa",-99.07464,19.38726,106.59642,52.68019,185.71744],[21,"Iztacalco",-99.11464,19.39812,96.66301,47.77108,168.41096],[22,"Iztapalapa",-99.10036,19.3737,97.6987,48.28292,170.21539],[23,"Iztapalapa",-99.04607,19.39269,95.11393,47.00552,165.71208],[24,"Iztapalapa",-99.10322,19.32758,87.50858,43.24694,152.46167],[25,"Iztacalco",-99.06036,19.39812,111.45697,55.08229,194.18572],[26,"Iztapalapa",-99.12036,19.38184,94.36668,46.63623,164.41019],[27,"Iztapalapa",-98.99464,19.36013,94.32171,46.614,164.33184],[28,"Iztapalapa",-99.10322,19.35471,92.88919,45.90605,161.83603],[29,"Tlalpan",-99.16036,19.28959,95.53717,47.21468,166.44947],[30,"Iztapalapa",-99.10607,19.35471,95.07537,46.98646,165.6449],[31,"Tlalpan",-99.1375,19.29773,99.8399,49.34111,173.94591],[32,"Iztapalapa",-99.11179,19.36013,94.81316,46.85688,165.18807],[33,"Iztapalapa",-99.0975,19.37912,89.7049,44.33236,156.28821],[34,"Iztapalapa",-99.04607,19.38998,88.85406,43.91188,154.80583],[35,"Iztacalco",-99.13464,19.40083,88.42916,43.70189,154.06556],[36,"Tlalpan",-99.12607,19.30316,91.24708,45.09451,158.97507],[37,"Tlalpan",-99.15179,19.29773,90.88185,44.91402,158.33876],[38,"Iztacalco",-99.10036,19.40083,77.67754,38.38841,135.33356],[39,"Tlalpan",-99.12322,19.30316,91.43602,45.18789,159.30425],[40,"Iztacalco",-99.1175,19.39812,85.92869,42.46615,149.70912],[41,"Tlalpan",-99.1375,19.29502,90.35205,44.65219,157.41571],[42,"Iztacalco",-99.10893,19.39812,86.36465,42.68161,150.46867],[43,"Tlalpan",-99.14036,19.28417,86.32058,42.65983,150.39189],[44,"Iztapalapa",-99.08322,19.38184,86.2396,42.6198,150.2508],[45,"Tlalpan",-99.14893,19.29773,86.23267,42.61638,150.23874],[46,"Iztapalapa",-99.10322,19.36556,85.83517,42.41993,149.54618],[47,"Iztacalco",-99.12322,19.39812,71.20488,35.18961,124.05659],[48,"Iztacalco",-99.06036,19.40354,91.45683,45.19817,159.34052],[49,"Tlalpan",-99.13464,19.29773,85.41963,42.21457,148.82221],[50,"Iztapalapa",-99.10607,19.36556,84.61383,41.81635,147.41831],[51,"Iztapalapa",-99.09464,19.37912,81.49724,40.27612,141.98843],[52,"Tlalpan",-99.1775,19.29231,87.58256,43.2835,152.59058],[53,"Iztapalapa",-99.08322,19.31944,84.29311,41.65785,146.85954],[54,"Iztapalapa",-99.08607,19.32215,77.3138,38.20865,134.69984],[55,"Iztapalapa",-99.06036,19.37641,75.96168,37.54043,132.34411],[56,"Iztapalapa",-99.09464,19.37641,79.77952,39.42722,138.99573],[57,"Iztapalapa",-99.08036,19.38726,88.61542,43.79394,154.39008],[58,"Iztapalapa",-99.09464,19.36013,86.35489,42.67678,150.45166],[59,"Iztacalco",-99.10036,19.39812,91.1511,45.04708,158.80785],[60,"Iztapalapa",-99.0775,19.31672,82.90094,40.96983,144.43402],[61,"Iztapalapa",-99.10607,19.35199,82.83932,40.93938,144.32666],[62,"Iztapalapa",-99.0775,19.31401,83.9843,41.50523,146.3215],[63,"Iztapalapa",-99.06322,19.29773,77.53182,38.3164,135.07968],[64,"Iztapalapa",-99.10893,19.35742,82.60492,40.82354,143.91829],[65,"Tlalpan",-99.17464,19.28417,77.46821,38.28497,134.96887],[66,"Iztacalco",-99.11179,19.40354,79.46233,39.27046,138.44312],[67,"Iztapalapa",-99.11179,19.36556,82.40997,40.72719,143.57864],[68,"Iztacalco",-99.10893,19.40083,75.19347,37.16078,131.0057],[69,"Iztapalapa",-99.0975,19.32215,75.91387,37.51681,132.26081],[70,"Iztacalco",-99.0975,19.3954,84.81024,41.91341,147.7605],[71,"Iztapalapa",-99.0375,19.38455,81.69385,40.37329,142.33098],[72,"Iztapalapa",-99.10893,19.3737,81.56847,40.31132,142.11253],[73,"Tlalpan",-99.16036,19.25703,69.69741,34.44462,121.4302],[74,"Iztapalapa",-99.06036,19.30587,76.87775,37.99316,133.94013],[75,"Tlalpan",-99.1375,19.28417,81.24718,40.15254,141.55276],[76,"Tlalpan",-99.15179,19.28959,81.13363,40.09642,141.35494],[77,"Iztacalco",-99.10322,19.39812,81.33957,40.1982,141.71373],[78,"Iztapalapa",-99.1175,19.36556,80.90056,39.98124,140.94887],[79,"Iztapalapa",-99.10036,19.35471,84.51643,41.76821,147.24861],[80,"Iztapalapa",-99.0775,19.38184,80.53142,39.79881,140.30574],[81,"Iztapalapa",-99.10893,19.35471,80.17301,39.62168,139.68129],[82,"Iztapalapa",-99.10322,19.35199,80.47797,39.7724,140.21262],[83,"Tlalpan",-99.15464,19.29502,84.18031,41.6021,146.66301],[84,"Iztacalco",-99.12893,19.39812,74.04525,36.59333,129.00522],[85,"Iztacalco",-99.10036,19.40354,75.26643,37.19684,131.13281],[86,"Iztapalapa",-99.06322,19.29502,79.31373,39.19702,138.18421],[87,"Tlalpan",-99.11464,19.29502,79.13643,39.1094,137.87531],[88,"Iztapalapa",-99.0975,19.37099,74.04776,36.59457,129.00958],[89,"Iztacalco",-99.07464,19.39269,87.83361,43.40757,153.02797],[90,"Iztapalapa",-99.07179,19.36013,78.6498,38.86891,137.02749],[91,"Iztapalapa",-99.12036,19.35471,78.83698,38.96141,137.3536],[92,"Iztapalapa",-99.05179,19.3737,78.76522,38.92595,137.22858],[93,"Iztapalapa",-99.10893,19.33843,78.75131,38.91908,137.20434],[94,"Iztapalapa",-99.04322,19.37641,84.35452,41.6882,146.96653],[95,"Iztapalapa",-99.0975,19.36827,78.48925,38.78957,136.74777],[96,"Iztacalco",-99.08607,19.39269,83.10573,41.07104,144.79083],[97,"Tlalpan",-99.16893,19.27874,89.24246,44.10383,155.48253],[98,"Iztapalapa",-99.10607,19.35742,84.12038,41.57248,146.55859],[99,"Iztapalapa",-99.12036,19.35742,78.83831,38.96207,137.35592],[100,"Iztapalapa",-99.10036,19.35742,85.05303,42.0334,148.1835],[101,"Iztacalco",-99.12322,19.3954,64.75894,32.00402,112.82616],[102,"Tlalpan",-99.17464,19.25703,72.89569,36.02521,127.00239],[103,"Tlalpan",-99.12607,19.29231,80.81513,39.93902,140.80003],[104,"Tlalpan",-99.16322,19.26246,75.45981,37.29241,131.46974],[105,"Iztapalapa",-99.10322,19.32486,71.61162,35.39063,124.76523],[106,"Iztapalapa",-99.08322,19.38455,77.83751,38.46747,135.61228],[107,"Iztapalapa",-99.10893,19.36013,75.38558,37.25572,131.3404],[108,"Iztacalco",-99.1175,19.40083,74.5324,36.83408,129.85396],[109,"Tlalpan",-99.16322,19.29502,81.08168,40.07075,141.26442],[110,"Iztapalapa",-99.06893,19.28959,71.39313,35.28265,124.38456],[111,"Iztapalapa",-99.0575,19.36013,73.47658,36.31229,128.01445],[112,"Iztapalapa",-99.10036,19.36285,88.06936,43.52408,153.4387],[113,"Iztapalapa",-99.0375,19.37641,77.13698,38.12127,134.39177],[114,"Iztapalapa",-99.08036,19.38184,77.4026,38.25254,134.85455],[115,"Iztapalapa",-99.1175,19.34928,77.3254,38.21439,134.72005],[116,"Iztapalapa",-99.0775,19.38455,71.01362,35.09509,123.72336],[117,"Iztapalapa",-99.0775,19.32758,80.08615,39.57876,139.52997],[118,"Iztapalapa",-99.01464,19.37099,70.77501,34.97717,123.30764],[119,"Tlalpan",-99.12322,19.28688,78.78008,38.9333,137.25447],[120,"Iztapalapa",-99.09179,19.36013,76.69764,37.90415,133.62635],[121,"Tlalpan",-99.18607,19.30044,76.71861,37.91451,133.66287],[122,"Iztapalapa",-99.04036,19.37641,75.49597,37.31028,131.53273],[123,"Iztacalco",-99.12607,19.39812,73.05934,36.10609,127.28751],[124,"Iztapalapa",-99.05179,19.37641,76.59037,37.85113,133.43944],[125,"Iztapalapa",-99.06893,19.36013,76.42113,37.76749,133.14458],[126,"Iztapalapa",-99.09179,19.3737,72.18956,35.67624,125.77213],[127,"Tlalpan",-99.18322,19.29502,76.3891,37.75167,133.08879],[128,"Tlalpan",-99.15464,19.29231,73.7109,36.4281,128.4227],[129,"Tlalpan",-99.16322,19.29773,76.22914,37.67261,132.81009],[130,"Iztapalapa",-99.10607,19.36013,75.92077,37.52021,132.27283],[131,"Iztacalco",-99.06036,19.40626,76.05749,37.58778,132.51103],[132,"Iztacalco",-99.06322,19.40354,81.03041,40.04541,141.1751],[133,"Tlalpan",-99.16322,19.25703,70.20773,34.69682,122.31931],[134,"Iztacalco",-99.10607,19.40083,74.3249,36.73153,129.49243],[135,"Iztacalco",-99.06322,19.38998,80.47556,39.7712,140.20841],[136,"Iztapalapa",-99.03464,19.37912,75.82155,37.47118,132.09997],[137,"Iztapalapa",-99.10036,19.37099,72.13186,35.64773,125.67162],[138,"Iztapalapa",-99.11464,19.36556,80.16148,39.61598,139.6612],[139,"Tlalpan",-99.14607,19.28688,75.69098,37.40665,131.87249],[140,"Iztacalco",-99.0975,19.39812,83.44073,41.23659,145.37447],[141,"Tlalpan",-99.16893,19.27331,81.70078,40.37671,142.34306],[142,"Iztacalco",-99.11179,19.38998,75.50224,37.31338,131.54366],[143,"Iztapalapa",-99.01464,19.37641,65.74138,32.48954,114.53782],[144,"Tlalpan",-99.14607,19.28959,75.48548,37.3051,131.51446],[145,"Iztapalapa",-99.11179,19.35471,76.90276,38.00552,133.98371],[146,"Tlalpan",-99.16322,19.28959,78.74126,38.91411,137.18684],[147,"Iztapalapa",-99.0775,19.29773,71.03021,35.10329,123.75227],[148,"Tlalpan",-99.1575,19.29773,72.56043,35.85953,126.41829],[149,"Tlalpan",-99.17179,19.25703,75.3414,37.23389,131.26343],[150,"Iztapalapa",-99.0575,19.3737,76.3544,37.73452,133.02833],[151,"Tlalpan",-99.16893,19.28145,79.83202,39.45316,139.0872],[152,"Iztapalapa",-99.0975,19.36285,79.4344,39.25666,138.39445],[153,"Iztapalapa",-99.1175,19.35742,86.02099,42.51177,149.86993],[154,"Iztapalapa",-99.08036,19.34928,82.47028,40.757,143.6837],[155,"Iztacalco",-99.06607,19.38998,74.72876,36.93112,130.19606],[156,"Iztacalco",-99.06893,19.39269,74.60271,36.86883,129.97645],[157,"Iztapalapa",-99.10036,19.35199,74.72186,36.92771,130.18405],[158,"Tlalpan",-99.10322,19.29773,80.21823,39.64403,139.76008],[159,"Tlalpan",-99.17464,19.25975,69.0118,34.10579,120.2357],[160,"Tlalpan",-99.1775,19.25703,70.82071,34.99975,123.38726],[161,"Iztacalco",-99.13179,19.39269,74.39161,36.7645,129.60867],[162,"Iztacalco",-99.10322,19.40354,70.01991,34.604,121.99208],[163,"Iztapalapa",-99.05464,19.37641,76.35329,37.73397,133.0264],[164,"Tlalpan",-99.14322,19.28417,74.24847,36.69376,129.35928],[165,"Iztapalapa",-99.06607,19.28959,68.18027,33.69484,118.78696],[166,"Tlalpan",-99.22322,19.27331,74.18653,36.66315,129.25137],[167,"Tlalpan",-99.16036,19.25975,62.88063,31.07575,109.55368],[168,"Iztapalapa",-99.0775,19.38726,77.69353,38.39632,135.36142],[169,"Iztapalapa",-99.02036,19.37099,70.04669,34.61723,122.03873],[170,"Tlalpan",-99.16893,19.26517,76.15671,37.63682,132.6839],[171,"Tlalpan",-99.18036,19.25432,68.25525,33.7319,118.9176],[172,"Tlalpan",-99.22036,19.3113,73.84016,36.49197,128.64789],[173,"Tlalpan",-99.14893,19.28959,79.73989,39.40763,138.92669],[174,"Iztapalapa",-99.05464,19.36556,73.21527,36.18315,127.55918],[175,"Iztapalapa",-99.08036,19.36285,73.53252,36.33994,128.11191],[176,"Iztapalapa",-99.02607,19.36827,71.39916,35.28563,124.39507],[177,"Iztacalco",-99.12322,19.40354,73.51192,36.32975,128.07601],[178,"Iztapalapa",-99.05464,19.36013,73.49312,36.32047,128.04327],[179,"Iztapalapa",-99.02893,19.38455,77.03993,38.07331,134.2227],[180,"Iztapalapa",-99.06036,19.3737,69.08436,34.14165,120.36211],[181,"Iztapalapa",-99.08036,19.29773,73.20176,36.17647,127.53564],[182,"Tlalpan",-99.18036,19.25703,62.91209,31.0913,109.60848],[183,"Iztapalapa",-99.08322,19.36013,73.16835,36.15996,127.47743],[184,"Iztapalapa",-99.08893,19.3737,67.17384,33.19747,117.03352],[185,"Iztapalapa",-99.0775,19.37099,73.11012,36.13119,127.37598],[186,"Iztacalco",-99.06893,19.3954,78.0449,38.56997,135.9736],[187,"Tlalpan",-99.14322,19.28145,73.06139,36.1071,127.29109],[188,"Iztapalapa",-99.08893,19.37099,64.30759,31.78095,112.03979],[189,"Iztapalapa",-99.0775,19.30044,67.3151,33.26728,117.27962],[190,"Iztapalapa",-99.09464,19.36285,74.43842,36.78763,129.69021],[191,"Iztapalapa",-99.01464,19.3737,70.04106,34.61445,122.02892],[192,"Iztapalapa",-99.09179,19.37912,66.52959,32.87907,115.91106],[193,"Tlalpan",-99.14607,19.24347,72.86677,36.01092,126.95201],[194,"Iztapalapa",-99.08607,19.36556,72.52426,35.84165,126.35528],[195,"Iztapalapa",-99.09464,19.35471,77.88092,38.48892,135.6879],[196,"Iztapalapa",-99.0575,19.36285,72.78707,35.97154,126.81316],[197,"Iztacalco",-99.09464,19.40083,70.05757,34.62261,122.05769],[198,"Iztapalapa",-99.06322,19.30587,65.94461,32.58998,114.89189],[199,"Tlalpan",-99.10322,19.29502,77.10319,38.10457,134.33291],[200,"Iztapalapa",-99.08893,19.34928,72.0758,35.62002,125.57394],[201,"Tlalpan",-99.13179,19.29502,75.93259,37.52606,132.29343],[202,"Tlalpan",-99.16036,19.27331,72.40579,35.78311,126.14887],[203,"Tlalpan",-99.18893,19.30044,72.37618,35.76847,126.09728],[204,"Iztacalco",-99.1175,19.40354,66.47293,32.85107,115.81236],[205,"Iztapalapa",-99.0775,19.3737,72.55547,35.85708,126.40965],[206,"Iztapalapa",-99.07464,19.34928,72.29168,35.72671,125.95006],[207,"Iztapalapa",-99.07179,19.30316,67.78057,33.49731,118.09059],[208,"Iztapalapa",-99.08036,19.34657,72.4206,35.79042,126.17467],[209,"Iztapalapa",-99.04607,19.37641,75.16847,37.14843,130.96215],[210,"Iztapalapa",-99.08893,19.36013,72.13114,35.64737,125.67036],[211,"Tlalpan",-99.20322,19.28145,72.10367,35.6338,125.6225],[212,"Iztapalapa",-99.07464,19.36013,76.06614,37.59206,132.52611],[213,"Iztapalapa",-99.07464,19.30044,72.61567,35.88683,126.51452],[214,"Iztapalapa",-99.0975,19.35199,72.04214,35.60339,125.51529],[215,"Tlalpan",-99.22036,19.27603,72.03881,35.60174,125.50949],[216,"Iztapalapa",-99.10893,19.333,72.02797,35.59638,125.4906],[217,"Iztapalapa",-99.08322,19.35742,72.01559,35.59027,125.46905],[218,"Tlalpan",-99.17464,19.28145,71.98427,35.57479,125.41448],[219,"Iztacalco",-99.10893,19.3954,71.86207,35.5144,125.20158],[220,"Iztapalapa",-99.0575,19.37641,68.09461,33.65251,118.63772],[221,"Iztacalco",-99.12036,19.3954,67.92336,33.56788,118.33937],[222,"Iztapalapa",-99.0575,19.37912,68.3385,33.77304,119.06263],[223,"Iztapalapa",-99.08607,19.36827,69.5866,34.38985,121.23714],[224,"Iztapalapa",-99.02036,19.36827,67.30099,33.2603,117.25503],[225,"Tlalpan",-99.1575,19.25703,65.83311,32.53487,114.69763],[226,"Iztapalapa",-99.05464,19.31401,71.74661,35.45734,125.00042],[227,"Iztapalapa",-99.0975,19.31944,71.70294,35.43576,124.92433],[228,"Iztapalapa",-99.0175,19.37912,71.58793,35.37892,124.72395],[229,"Tlalpan",-99.18322,19.25703,66.12575,32.6795,115.20748],[230,"Iztapalapa",-99.04607,19.36556,68.7221,33.96262,119.73097],[231,"Iztapalapa",-99.02607,19.38455,71.5618,35.366,124.67843],[232,"Iztapalapa",-99.09179,19.35199,69.24905,34.22304,120.64905],[233,"Iztapalapa",-99.10036,19.32486,65.70602,32.47207,114.47621],[234,"Tlalpan",-99.1975,19.2299,71.46568,35.3185,124.51097],[235,"Iztapalapa",-99.08893,19.36827,71.69799,35.43331,124.9157],[236,"Tlalpan",-99.16322,19.27331,74.92873,37.02995,130.54445],[237,"Tlalpan",-99.17179,19.26517,65.69688,32.46755,114.46028],[238,"Iztapalapa",-99.08322,19.36556,71.32969,35.2513,124.27404],[239,"Iztacalco",-99.10607,19.39812,67.30097,33.26029,117.255],[240,"Iztacalco",-99.10036,19.40626,71.29597,35.23463,124.21529],[241,"Iztapalapa",-99.08036,19.35471,70.91061,35.04418,123.5439],[242,"Iztacalco",-99.10893,19.40626,73.31072,36.23032,127.72548],[243,"Tlalpan",-99.12607,19.29502,74.94111,37.03607,130.56603],[244,"Iztapalapa",-99.1175,19.35199,71.12987,35.15254,123.9259],[245,"Tlalpan",-99.14893,19.28688,71.20531,35.18982,124.05733],[246,"Tlalpan",-99.17464,19.26789,66.23422,32.7331,115.39646],[247,"Iztacalco",-99.12893,19.40083,71.14481,35.15992,123.95192],[248,"Iztapalapa",-99.0375,19.36827,74.83577,36.98401,130.38249],[249,"Iztacalco",-99.0575,19.40897,71.13493,35.15504,123.93471],[250,"Iztacalco",-99.12893,19.3954,67.12176,33.17172,116.94277],[251,"Iztapalapa",-99.07179,19.3737,68.74875,33.97579,119.7774],[252,"Iztapalapa",-99.02893,19.3737,71.03641,35.10635,123.76307],[253,"Tlalpan",-99.16893,19.26789,76.28036,37.69793,132.89933],[254,"Iztapalapa",-99.08036,19.37099,70.36517,34.77462,122.5936],[255,"Iztacalco",-99.07464,19.3954,74.3808,36.75916,129.58982],[256,"Tlalpan",-99.1775,19.28417,71.14494,35.15999,123.95216],[257,"Iztapalapa",-99.03464,19.37641,70.82256,35.00067,123.3905],[258,"Tlalpan",-99.1775,19.27331,70.78342,34.98133,123.3223],[259,"Iztapalapa",-99.08893,19.34657,65.09748,32.17132,113.41598],[260,"Iztapalapa",-99.07179,19.30044,70.74651,34.96309,123.258],[261,"Iztapalapa",-99.05464,19.36827,66.87205,33.04832,116.50772],[262,"Iztapalapa",-99.04322,19.36827,67.7286,33.47163,118.00004],[263,"Iztacalco",-99.1175,19.38726,72.50031,35.82982,126.31354],[264,"Tlalpan",-99.18607,19.29773,70.69461,34.93744,123.16757],[265,"Iztapalapa",-99.04322,19.3737,72.51775,35.83843,126.34393],[266,"Iztacalco",-99.12036,19.39812,64.5478,31.89967,112.4583],[267,"Iztapalapa",-99.05179,19.36556,70.66709,34.92383,123.11962],[268,"Iztapalapa",-99.0975,19.34928,70.61905,34.90009,123.03592],[269,"Tlalpan",-99.14893,19.24347,75.30269,37.21476,131.19599],[270,"Iztapalapa",-99.09464,19.35199,70.57032,34.87601,122.95103],[271,"Iztapalapa",-99.10322,19.35742,75.5585,37.34118,131.64168],[272,"Iztapalapa",-99.08036,19.38998,74.72871,36.9311,130.19597],[273,"Tlalpan",-99.16607,19.23533,65.24792,32.24567,113.67807],[274,"Iztapalapa",-99.02607,19.37099,66.51689,32.8728,115.88895],[275,"Iztapalapa",-99.0375,19.37912,70.4643,34.82362,122.76632],[276,"Tlalpan",-99.10893,19.29231,70.42709,34.80523,122.70149],[277,"Iztapalapa",-99.07179,19.29502,72.32569,35.74352,126.00931],[278,"Tlalpan",-99.12322,19.29502,74.52591,36.83087,129.84264],[279,"Iztapalapa",-99.05464,19.3737,70.37031,34.77717,122.60256],[280,"Tlalpan",-99.15464,19.26789,66.89237,33.05836,116.54311],[281,"Iztapalapa",-99.0375,19.36556,70.35724,34.7707,122.57978],[282,"Iztapalapa",-99.0175,19.37099,71.86566,35.51617,125.20783],[283,"Iztapalapa",-99.10893,19.33029,70.34247,34.76341,122.55406],[284,"Iztacalco",-99.10322,19.39269,69.30538,34.25088,120.74719],[285,"Iztapalapa",-99.06607,19.37641,70.29336,34.73914,122.4685],[286,"Iztapalapa",-99.08607,19.38998,74.33065,36.73438,129.50246],[287,"Tlalpan",-99.16893,19.27603,78.20611,38.64964,136.25447],[288,"Iztapalapa",-99.0175,19.36827,70.58765,34.88458,122.98122],[289,"Iztapalapa",-99.09464,19.34928,65.16215,32.20328,113.52864],[290,"Iztapalapa",-99.07464,19.32758,71.19087,35.18269,124.03217],[291,"Iztapalapa",-99.09179,19.37641,60.84341,30.06895,106.00434],[292,"Tlalpan",-99.12607,19.28688,70.08779,34.63755,122.11034],[293,"Iztapalapa",-99.08322,19.34385,70.74208,34.9609,123.25028],[294,"Iztapalapa",-99.02322,19.32758,70.05059,34.61916,122.04552],[295,"Tlalpan",-99.1375,19.30316,66.15252,32.69273,115.25413],[296,"Tlalpan",-99.1975,19.23262,70.00552,34.59689,121.967],[297,"Tlalpan",-99.12322,19.29231,73.43375,36.29113,127.93983],[298,"Iztapalapa",-99.11179,19.35742,72.70664,35.93179,126.67303],[299,"Tlalpan",-99.1775,19.28688,70.06001,34.62381,122.06193],[300,"Iztapalapa",-99.08607,19.34385,64.11775,31.68714,111.70904],[301,"Tlalpan",-99.15464,19.2706,66.43358,32.83163,115.7438],[302,"Tlalpan",-99.10893,19.29773,64.89448,32.071,113.0623],[303,"Iztapalapa",-99.07464,19.37912,73.21695,36.18398,127.56211],[304,"Iztapalapa",-99.00893,19.37641,68.49747,33.8516,119.3396],[305,"Tlalpan",-99.1175,19.28959,65.41373,32.32761,113.96696],[306,"Iztacalco",-99.10893,19.40354,67.20529,33.21301,117.08831],[307,"Iztapalapa",-99.05464,19.37099,70.02235,34.6052,121.99633],[308,"Tlalpan",-99.14893,19.24618,69.64223,34.41735,121.33406],[309,"Tlalpan",-99.17179,19.13494,69.63648,34.4145,121.32404],[310,"Tlalpan",-99.16322,19.27874,65.32336,32.28295,113.80951],[311,"Tlalpan",-99.17464,19.27331,76.59219,37.85203,133.44262],[312,"Iztapalapa",-99.08322,19.33572,72.12959,35.64661,125.66766],[313,"Iztapalapa",-99.06893,19.29231,69.71775,34.45467,121.46564],[314,"Iztapalapa",-99.06893,19.30316,62.15301,30.71616,108.28598],[315,"Iztapalapa",-99.06893,19.30044,67.31146,33.26547,117.27327],[316,"Tlalpan",-99.16036,19.28688,72.241,35.70167,125.86177],[317,"Iztapalapa",-99.03464,19.36285,69.53781,34.36574,121.15214],[318,"Iztapalapa",-99.02322,19.36556,69.50803,34.35103,121.10025],[319,"Iztapalapa",-99.08036,19.30316,69.50191,34.348,121.08959],[320,"Iztapalapa",-99.08036,19.33572,71.40049,35.28628,124.39738],[321,"Iztapalapa",-99.04036,19.32758,70.13583,34.66128,122.19403],[322,"Iztacalco",-99.11464,19.40354,64.69477,31.9723,112.71435],[323,"Tlalpan",-99.11464,19.30044,69.40706,34.30113,120.92434],[324,"Iztapalapa",-99.04036,19.32215,69.37257,34.28408,120.86425],[325,"Iztapalapa",-99.06036,19.30858,63.44565,31.35498,110.53807],[326,"Iztapalapa",-99.02036,19.3737,63.16344,31.21551,110.04639],[327,"Iztapalapa",-99.12322,19.36013,65.9036,32.56971,114.82043],[328,"Iztapalapa",-99.05464,19.32215,69.34447,34.27019,120.81529],[329,"Iztacalco",-99.07179,19.39269,71.12304,35.14917,123.914],[330,"Tlalpan",-99.1575,19.26517,65.90599,32.57089,114.82461],[331,"Iztapalapa",-99.01464,19.37912,65.18292,32.21354,113.56483],[332,"Iztapalapa",-99.06607,19.30316,61.65533,30.4702,107.41889],[333,"Iztapalapa",-99.04607,19.36827,69.4719,34.33317,121.03731],[334,"Tlalpan",-99.1775,19.2706,64.28017,31.76741,111.99202],[335,"Iztapalapa",-99.0775,19.37641,68.99973,34.09982,120.21466],[336,"Iztapalapa",-99.04036,19.37099,69.14382,34.17103,120.4657],[337,"Iztapalapa",-99.08893,19.31944,69.19459,34.19612,120.55416],[338,"Iztapalapa",-99.03179,19.37912,68.81407,34.00807,119.8912],[339,"Iztapalapa",-99.09179,19.34928,63.47199,31.368,110.58397],[340,"Iztapalapa",-99.0975,19.37641,69.16729,34.18263,120.50659],[341,"Iztapalapa",-99.06322,19.32758,69.13509,34.16672,120.45049],[342,"Iztapalapa",-99.02322,19.37099,66.69372,32.96019,116.19702],[343,"Tlalpan",-99.16036,19.29773,66.16588,32.69933,115.2774],[344,"Iztapalapa",-99.08322,19.34114,64.01568,31.6367,111.53122],[345,"Iztapalapa",-99.08322,19.34928,79.79764,39.43618,139.02731],[346,"Iztapalapa",-99.10607,19.34928,69.05005,34.12469,120.30233],[347,"Tlalpan",-99.16322,19.23262,63.90094,31.57999,111.33131],[348,"Iztapalapa",-99.05179,19.32486,69.01701,34.10836,120.24477],[349,"Tlalpan",-99.1375,19.28959,65.20836,32.22612,113.60915],[350,"Iztapalapa",-99.04322,19.38184,69.01345,34.1066,120.23857],[351,"Tlalpan",-99.18036,19.29502,69.00987,34.10483,120.23233],[352,"Tlalpan",-99.18036,19.25975,63.61805,31.44018,110.83844],[353,"Iztapalapa",-99.00322,19.34114,69.00459,34.10222,120.22313],[354,"Tlalpan",-99.22322,19.27603,71.18102,35.17782,124.01502],[355,"Tlalpan",-99.1575,19.29502,66.15539,32.69414,115.25912],[356,"Tlalpan",-99.17179,19.26789,68.98423,34.09216,120.18766],[357,"Iztapalapa",-99.1175,19.38184,68.98389,34.092,120.18707],[358,"Iztapalapa",-99.10607,19.32758,68.9737,34.08696,120.16931],[359,"Iztapalapa",-99.08322,19.35471,67.2817,33.25077,117.22144],[360,"Iztapalapa",-99.08893,19.35742,71.30166,35.23744,124.22521],[361,"Tlalpan",-99.16607,19.25432,63.93024,31.59447,111.38235],[362,"Iztapalapa",-99.0775,19.36013,72.83993,35.99766,126.90524],[363,"Iztapalapa",-99.08607,19.36013,67.74537,33.47992,118.02927],[364,"Iztapalapa",-99.02893,19.37641,68.91842,34.05964,120.07301],[365,"Iztapalapa",-99.05464,19.3113,65.01872,32.1324,113.27876],[366,"Iztapalapa",-99.06607,19.30044,61.9486,30.61514,107.92985],[367,"Iztacalco",-99.07179,19.41168,68.8526,34.02711,119.95833],[368,"Iztapalapa",-99.08036,19.37641,73.37141,36.26032,127.83122],[369,"Iztapalapa",-99.02607,19.37912,69.52476,34.35929,121.12939],[370,"Iztapalapa",-99.06036,19.37912,64.72084,31.98518,112.75977],[371,"Iztapalapa",-99.00607,19.3737,68.68381,33.94369,119.66425],[372,"Tlalpan",-99.13179,19.30316,68.68162,33.94261,119.66045],[373,"Iztapalapa",-99.0375,19.32486,68.67619,33.93993,119.65099],[374,"Tlalpan",-99.18322,19.28145,64.57815,31.91467,112.51118],[375,"Iztapalapa",-99.09179,19.35742,68.55179,33.87845,119.43424],[376,"Tlalpan",-99.16036,19.25432,63.40373,31.33427,110.46504],[377,"Tlalpan",-99.15464,19.27331,68.62396,33.91412,119.55998],[378,"Tlalpan",-99.23179,19.29502,68.61469,33.90953,119.54383],[379,"Tlalpan",-99.12607,19.28959,72.55767,35.85817,126.41349],[380,"Iztapalapa",-99.08036,19.35742,68.57392,33.88939,119.4728],[381,"Iztapalapa",-99.04607,19.32758,69.21613,34.20677,120.5917],[382,"Tlalpan",-99.17464,19.13494,68.51627,33.8609,119.37236],[383,"Iztapalapa",-99.01179,19.3737,59.26628,29.28953,103.25658],[384,"Iztacalco",-99.12607,19.3954,58.91861,29.11771,102.65086],[385,"Tlalpan",-99.17179,19.13766,68.42301,33.8148,119.20987],[386,"Iztapalapa",-99.0575,19.31401,68.41797,33.81231,119.20109],[387,"Iztapalapa",-99.01179,19.37641,58.91969,29.11824,102.65273],[388,"Tlalpan",-99.11464,19.29773,68.3495,33.77848,119.0818],[389,"Iztapalapa",-98.9975,19.33843,68.30426,33.75612,119.00298],[390,"Iztapalapa",-99.06607,19.29502,67.61188,33.41394,117.79668],[391,"Iztapalapa",-99.02322,19.3737,62.60676,30.9404,109.07652],[392,"Iztapalapa",-99.06893,19.36285,68.20588,33.7075,118.83158],[393,"Iztapalapa",-99.06036,19.36013,68.18537,33.69737,118.79586],[394,"Iztapalapa",-99.12036,19.35199,68.18512,33.69724,118.79542],[395,"Tlalpan",-99.1775,19.25975,59.29082,29.30166,103.29934],[396,"Iztacalco",-99.12036,19.38726,68.17336,33.69143,118.77492],[397,"Tlalpan",-99.1575,19.26789,64.61524,31.933,112.5758],[398,"Iztapalapa",-99.06893,19.28688,68.12273,33.66641,118.68672],[399,"Iztacalco",-99.06322,19.39269,70.79837,34.98872,123.34835],[400,"Iztapalapa",-99.0975,19.35471,72.78729,35.97164,126.81353],[401,"Tlalpan",-99.20036,19.28688,68.07022,33.64046,118.59523],[402,"Iztapalapa",-99.06893,19.36827,68.06674,33.63873,118.58916],[403,"Tlalpan",-99.16036,19.26789,68.0543,33.63259,118.56749],[404,"Tlalpan",-99.12893,19.30316,70.33282,34.75864,122.53723],[405,"Iztapalapa",-99.05464,19.31944,69.58079,34.38698,121.22702],[406,"Iztapalapa",-99.08036,19.34385,62.98896,31.12928,109.74241],[407,"Tlalpan",-99.19465,19.2299,67.99423,33.6029,118.46283],[408,"Iztapalapa",-99.06322,19.37641,63.89754,31.57831,111.32538],[409,"Iztapalapa",-99.08036,19.36013,67.95312,33.58258,118.3912],[410,"Tlalpan",-99.1575,19.25975,62.5988,30.93647,109.06266],[411,"Tlalpan",-99.18322,19.21362,64.94528,32.0961,113.1508],[412,"Iztapalapa",-99.08607,19.37099,60.7292,30.01251,105.80536],[413,"Iztapalapa",-99.04322,19.32758,68.78848,33.99542,119.84661],[414,"Iztapalapa",-99.07464,19.28959,62.7293,31.00096,109.29002],[415,"Tlalpan",-99.16607,19.28959,70.16808,34.67722,122.25022],[416,"Iztapalapa",-99.08322,19.37099,64.10296,31.67983,111.68328],[417,"Iztapalapa",-99.0575,19.30858,64.90247,32.07495,113.07623],[418,"Iztacalco",-99.11464,19.39269,67.80183,33.50782,118.12762],[419,"Iztapalapa",-99.09179,19.36285,70.30228,34.74355,122.48404],[420,"Iztacalco",-99.06322,19.3954,75.4964,37.31049,131.53348],[421,"Tlalpan",-99.1775,19.28959,67.71069,33.46277,117.96883],[422,"Iztapalapa",-99.0375,19.3737,73.89638,36.51976,128.74584],[423,"Iztapalapa",-99.04322,19.36556,68.09945,33.6549,118.64615]]
+const sel=(k,x)=>$(k).add(new Option(x,x))
+for(let i=1;i<=20;i++)$('zone').add(new Option('Zona '+i,i))
+function access(){
+ const [,,id,n,y,m]=origins.find(r=>r[0]===+$('zone').value&&r[1]===+$('radius').value&&r[2]===$('origin').value)
+ $('accessResult').innerHTML='<strong>'+y+' de '+n+'</strong>lecturas con una bici fuera del grupo desde la estación '+id
+ $('ok').style.width=100*y/n+'%';$('unk').style.width=100*m/n+'%'
+ $('accessText').textContent='En '+(n-y-m)+' lecturas no se encontró otra opción. En '+m+' faltó información para decidir.'
+}
+function zone(){
+ $('origin').replaceChildren()
+ origins.filter(r=>r[0]===+$('zone').value&&r[1]===500).forEach(r=>sel('origin',r[2]))
+ access()
+}
+$('zone').onchange=zone;$('origin').onchange=access;$('radius').onchange=access
+$('zone').value=2;zone();$('origin').value='453';access()
+let list=[]
+function map(){
+ const index=+$('site').value-1,p=list[index]
+ $('siteName').textContent='Posición '+(index+1)+' de '+list.length+' · sitio '+p[0]
+ $('pred').innerHTML='<div class="data"><strong>'+p[4].toFixed(1)+'</strong>viajes previstos al día</div>Intervalo del modelo al 80 % · '+p[5].toFixed(1)+' a '+p[6].toFixed(1)+'<div class="caption">'+p[3].toFixed(5)+', '+p[2].toFixed(5)+'</div>'
+ const x=list.map(q=>q[2]),y=list.map(q=>q[3]),cx=(Math.min(...x)+Math.max(...x))/2,cy=(Math.min(...y)+Math.max(...y))/2
+ const scale=Math.min(360/(Math.max(...x)-Math.min(...x))/.944,275/(Math.max(...y)-Math.min(...y)))
+ function point(q,selected){return '<circle cx="'+(200+(q[2]-cx)*scale*.944)+'" cy="'+(165-(q[3]-cy)*scale)+'" r="'+(selected?8:3.8)+'" class="'+(selected?'sel':'')+'"/>'}
+ $('view').innerHTML='<text x="15" y="23">N</text>'+list.map(q=>point(q,false)).join('')+point(p,true)
+}
+function choose(){
+ list=sites.filter(q=>q[1]===$('borough').value).sort((a,b)=>b[4]-a[4])
+ $('site').max=list.length;$('site').value=1;map()
+}
+$('site').oninput=map;$('borough').onchange=choose;choose()
+
+const coords=[["",-99.16799,19.43378,""],["",-99.17116,19.4305,""],["",-99.15855,19.43163,""],["",-99.17169,19.42849,""],["",-99.16937,19.42984,""],["",-99.16699,19.43096,""],["",-99.17511,19.42528,""],["",-99.15815,19.43126,""],["",-99.17001,19.42818,""],["",-99.15514,19.43343,""],["",-99.16355,19.43119,""],["",-99.16169,19.43222,""],["",-99.17233,19.42494,""],["",-99.17325,19.42454,""],["",-99.17141,19.4256,""],["",-99.16862,19.42675,""],["",-99.1674,19.42755,""],["",-99.16438,19.4288,""],["",-99.16283,19.42945,""],["",-99.16026,19.43086,""],["",-99.17177,19.42481,""],["",-99.17212,19.42478,""],["",-99.1711,19.42528,""],["",-99.16808,19.42661,""],["",-99.16672,19.42734,""],["",-99.15499,19.43259,""],["",-99.1627,19.42916,""],["",-99.17257,19.42366,""],["",-99.15029,19.43494,""],["",-99.16494,19.4261,""],["",-99.16125,19.42792,""],["",-99.16998,19.42269,""],["",-99.1665,19.42419,""],["",-99.16335,19.42473,""],["",-99.16352,19.42456,""],["",-99.17588,19.41966,""],["",-99.17258,19.42043,""],["",-99.17145,19.42086,""],["",-99.16693,19.42176,""],["",-99.16417,19.42235,""],["",-99.15032,19.43542,""],["",-99.16824,19.4206,""],["",-99.14608,19.43514,""],["",-99.17461,19.41822,""],["",-99.17194,19.41875,""],["",-99.16995,19.41918,""],["",-99.16637,19.41951,""],["",-99.14666,19.4337,""],["",-99.17562,19.41689,""],["",-99.17379,19.41682,""],["",-99.16844,19.41803,""],["",-99.14193,19.43621,""],["",-99.17835,19.41482,""],["",-99.17079,19.41616,""],["",-99.13807,19.43451,""],["",-99.16561,19.4171,""],["",-99.17477,19.41497,""],["",-99.1719,19.41536,""],["",-99.16676,19.41524,""],["",-99.17716,19.4141,""],["",-99.1694,19.41383,""],["",-99.17531,19.41332,""],["",-99.17162,19.41309,""],["",-99.16693,19.41297,""],["",-99.13981,19.43652,""],["",-99.17846,19.41183,""],["",-99.17596,19.41181,""],["",-99.17382,19.41167,""],["",-99.16814,19.4108,""],["",-99.16989,19.41135,""],["",-99.17127,19.41136,""],["",-99.17956,19.40986,""],["",-99.17554,19.41007,""],["",-99.1728,19.41047,""],["",-99.17677,19.40874,""],["",-99.16994,19.40872,""],["",-99.17827,19.40675,""],["",-99.17736,19.40751,""],["",-99.17435,19.40755,""],["",-99.17208,19.40724,""],["",-99.16873,19.40793,""],["",-99.14404,19.43334,""],["",-99.17227,19.40655,""],["",-99.16957,19.40687,""],["",-99.16244,19.43406,""],["",-99.15924,19.43245,""],["",-99.13971,19.43202,""],["",-99.13533,19.43376,""],["",-99.13373,19.43496,""],["",-99.13251,19.43144,""],["",-99.13757,19.4374,""],["",-99.1315,19.43653,""],["",-99.13481,19.43674,""],["",-99.13092,19.43377,""],["",-99.1337,19.43068,""],["",-99.14248,19.43062,""],["",-99.13276,19.42919,""],["",-99.14861,19.43027,""],["",-99.14591,19.42995,""],["",-99.1338,19.42848,""],["",-99.13949,19.42821,""],["",-99.16527,19.44153,""],["",-99.13712,19.42706,""],["",-99.13501,19.42675,""],["",-99.13354,19.42649,""],["",-99.14953,19.42731,""],["",-99.13742,19.42531,""],["",-99.14339,19.42513,""],["",-99.16592,19.4382,""],["",-99.15173,19.43282,""],["",-99.15442,19.43037,""],["",-99.15362,19.42899,""],["",-99.15965,19.42992,""],["",-99.15664,19.42899,""],["",-99.16029,19.42717,""],["",-99.15811,19.42717,""],["",-99.15563,19.42685,""],["",-99.15946,19.42544,""],["",-99.16115,19.42418,""],["",-99.14634,19.4255,""],["",-99.15312,19.42416,""],["",-99.15036,19.42239,""],["",-99.15613,19.4242,""],["",-99.16214,19.42229,""],["",-99.15833,19.42332,""],["",-99.16065,19.42215,""],["",-99.16331,19.4206,""],["",-99.15802,19.42158,""],["",-99.16131,19.41958,""],["",-99.15645,19.42067,""],["",-99.15472,19.42114,""],["",-99.15993,19.41829,""],["",-99.15504,19.41925,""],["",-99.16273,19.41772,""],["",-99.15708,19.41878,""],["",-99.15531,19.4177,""],["",-99.1621,19.41613,""],["",-99.15688,19.4166,""],["",-99.15954,19.4159,""],["",-99.16412,19.41325,""],["",-99.15754,19.4143,""],["",-99.15484,19.41519,""],["",-99.16066,19.41286,""],["",-99.16588,19.4107,""],["",-99.15844,19.41218,""],["",-99.15512,19.41283,""],["",-99.1557,19.41199,""],["",-99.16455,19.40985,""],["",-99.16087,19.41053,""],["",-99.16718,19.4091,""],["",-99.16514,19.40749,""],["",-99.1679,19.40651,""],["",-99.15991,19.40822,""],["",-99.16302,19.40696,""],["",-99.16662,19.40624,""],["",-99.15537,19.40752,""],["",-99.16345,19.44025,""],["",-99.16491,19.40553,""],["",-99.16249,19.40491,""],["",-99.15643,19.40525,""],["",-99.16585,19.40323,""],["",-99.1605,19.40427,""],["",-99.18355,19.40607,""],["",-99.17941,19.40461,""],["",-99.1776,19.404,""],["",-99.17493,19.40302,""],["",-99.18434,19.40403,""],["",-99.1782,19.40253,""],["",-99.18167,19.40353,""],["",-99.1764,19.40168,""],["",-99.1617,19.44113,""],["",-99.17246,19.4006,""],["",-99.15226,19.44272,""],["",-99.18169,19.40884,""],["",-99.18046,19.40683,""],["",-99.17138,19.40444,""],["",-99.16995,19.40455,""],["",-99.17472,19.40483,""],["",-99.17129,19.40203,""],["",-99.16402,19.43766,""],["",-99.18508,19.41479,""],["",-99.18281,19.41278,""],["",-99.18849,19.41244,""],["",-99.18551,19.41123,""],["",-99.19014,19.41171,""],["",-99.18796,19.41005,""],["",-99.18382,19.40958,""],["",-99.1879,19.40796,""],["",-99.19073,19.42591,""],["",-99.18033,19.42428,""],["",-99.18518,19.42486,""],["",-99.1929,19.43835,""],["",-99.20505,19.44092,""],["198",-99.20384,19.43817,"CE-198 S\u00f3crates-Ej\u00e9rcito Nacional"],["199",-99.19724,19.43793,"CE-199 Anatole France-Av. Ej\u00e9rcito Nacional"],["200",-99.18878,19.4376,"CE-200 Emerson-Av. Ej\u00e9rcito Nacional"],["201",-99.18721,19.4375,"CE-201 Lope de Vega-Av. Ej\u00e9rcito Nacional"],["202",-99.1989,19.43606,"CE-202 Calder\u00f3n de la Barca-Av. Homero"],["",-99.19483,19.43598,""],["",-99.19152,19.43588,""],["",-99.18475,19.43553,""],["",-99.201,19.43614,""],["",-99.18332,19.43486,""],["",-99.18984,19.43418,""],["",-99.20636,19.43548,""],["",-99.19409,19.43408,""],["",-99.18828,19.43385,""],["",-99.18809,19.43386,""],["213",-99.20631,19.43437,"CE-213 Sol\u00f3n-Cicer\u00f3n"],["",-99.20322,19.43435,""],["",-99.19968,19.43384,""],["",-99.19575,19.43342,""],["",-99.18355,19.43285,""],["",-99.18803,19.43245,""],["219",-99.20755,19.43336,"CE-219 Esopo-FC de Cuernavaca"],["220",-99.20573,19.43266,"CE-220 Plinio-Presidente Masaryk"],["221",-99.20157,19.4318,"CE-221 Emilio Castelar-Presidente Masaryk"],["",-99.19577,19.43142,""],["",-99.19161,19.43124,""],["",-99.18808,19.43111,""],["",-99.18561,19.43117,""],["",-99.18218,19.431,""],["227",-99.20738,19.43178,"CE-227 Campos El\u00edseos-Perif\u00e9rico"],["",-99.19912,19.4277,""],["229",-99.20333,19.43051,"CE-229 Carlos Dickens-S\u00e9neca"],["",-99.20007,19.4301,""],["",-99.19358,19.42971,""],["",-99.18539,19.42894,""],["",-99.19697,19.42931,""],["",-99.1914,19.42786,""],["235-236",-99.20235,19.42942,"CE-235-236 Campos El\u00edseos-Moliere"],["",-99.19399,19.42674,""],["",-99.18135,19.43015,""],["240",-99.20629,19.43863,"CE-240 Ej\u00e9rcito Nacional-F.C. de Cuernavaca"],["",-99.20757,19.43869,""],["242",-99.20071,19.44003,"CE-242 Pr\u00f3l. Moliere-Miguel de Cervantes Saavedra"],["",-99.19586,19.44112,""],["",-99.19368,19.44051,""],["",-99.1905,19.43835,""],["",-99.17983,19.43415,""],["",-99.18064,19.43228,""],["",-99.1774,19.43175,""],["",-99.17759,19.42988,""],["",-99.1798,19.42895,""],["",-99.17538,19.42926,""],["",-99.17702,19.42758,""],["",-99.17815,19.42645,""],["",-99.15996,19.43918,""],["",-99.16186,19.43712,""],["256",-99.15836,19.43713,"CE-256 G\u00f3mez Far\u00edas-Sadi Carnot"],["",-99.16622,19.4338,""],["",-99.17904,19.41653,""],["",-99.15468,19.43757,""],["",-99.14779,19.43531,""],["",-99.17245,19.42491,""],["",-99.13395,19.43693,""],["263",-99.15842,19.43627,"CE-263 Sadi Carnot - G\u00f3mez Farias"],["",-99.15293,19.44099,""],["",-99.15226,19.44084,""],["",-99.15219,19.44403,""],["",-99.15166,19.44247,""],["",-99.15386,19.43676,""],["",-99.15247,19.44368,""],["",-99.15296,19.44271,""],["",-99.15637,19.40199,""],["",-99.15909,19.40181,""],["",-99.16383,19.40071,""],["",-99.16655,19.39991,""],["",-99.15641,19.4015,""],["",-99.15731,19.39853,""],["",-99.16128,19.39872,""],["",-99.16725,19.39792,""],["",-99.17298,19.39769,""],["",-99.17754,19.39976,""],["",-99.17994,19.3992,""],["",-99.18325,19.39895,""],["",-99.18357,19.39634,""],["",-99.17271,19.39638,""],["",-99.16995,19.39765,""],["",-99.16626,19.39692,""],["",-99.1646,19.39737,""],["",-99.1609,19.39644,""],["",-99.15688,19.39651,""],["296",-99.15876,19.39428,"CE-296 Diagonal San Antonio-Enrique R\u00e9bsamen"],["297",-99.15891,19.39441,"CE-297 Diagonal San Antonio-Enrique R\u00e9bsamen"],["",-99.16214,19.39409,""],["",-99.16505,19.3946,""],["",-99.16839,19.39323,""],["",-99.17113,19.39381,""],["",-99.17167,19.39391,""],["",-99.17301,19.39486,""],["",-99.17382,19.39504,""],["",-99.17553,19.39469,""],["",-99.17566,19.3937,""],["",-99.17581,19.39371,""],["",-99.17816,19.39364,""],["",-99.17948,19.39306,""],["",-99.18173,19.39532,""],["",-99.18373,19.39271,""],["",-99.17899,19.39143,""],["",-99.17733,19.39165,""],["",-99.17369,19.39144,""],["",-99.1712,19.39106,""],["",-99.16616,19.39146,""],["",-99.16399,19.3922,""],["",-99.16268,19.39199,""],["",-99.15933,19.39137,""],["",-99.15751,19.38948,""],["",-99.16064,19.38846,""],["",-99.16324,19.38899,""],["",-99.16541,19.38748,""],["",-99.16967,19.38818,""],["",-99.17481,19.38898,""],["",-99.17772,19.38885,""],["",-99.18473,19.39272,""],["",-99.18481,19.39031,""],["",-99.18261,19.38936,""],["",-99.18392,19.38875,""],["",-99.18374,19.38549,""],["",-99.18098,19.38762,""],["",-99.17511,19.38653,""],["",-99.17344,19.38699,""],["",-99.16967,19.38553,""],["",-99.16704,19.38485,""],["",-99.16326,19.38424,""],["",-99.16058,19.38621,""],["",-99.15819,19.38563,""],["",-99.15835,19.38289,""],["",-99.15988,19.38237,""],["",-99.16092,19.38408,""],["",-99.17204,19.38445,""],["",-99.17412,19.38497,""],["",-99.17608,19.38447,""],["",-99.17827,19.38546,""],["",-99.18085,19.38563,""],["",-99.1863,19.38575,""],["",-99.18549,19.38415,""],["",-99.17888,19.38233,""],["",-99.17666,19.38171,""],["",-99.17329,19.38201,""],["",-99.1702,19.38129,""],["",-99.16707,19.38062,""],["",-99.16427,19.38009,""],["",-99.16116,19.37933,""],["",-99.16279,19.37944,""],["",-99.17504,19.38069,""],["",-99.18109,19.38212,""],["",-99.18393,19.38084,""],["",-99.18667,19.38112,""],["366",-99.18189,19.37842,"CE-366 Porfirio D\u00edaz-Augusto Rodin"],["367",-99.18135,19.37959,"CE-367 Boston -Augusto Rodin"],["",-99.17722,19.37994,""],["",-99.17682,19.3788,""],["",-99.1743,19.37855,""],["",-99.17027,19.37797,""],["",-99.16659,19.37793,""],["",-99.1611,19.37696,""],["375",-99.15885,19.37679,"CE-375 Tenayuca-Divisi\u00f3n Del Norte"],["",-99.16378,19.3754,""],["",-99.16822,19.37587,""],["",-99.17354,19.37476,""],["",-99.17801,19.37554,""],["",-99.18557,19.37587,""],["",-99.18559,19.37565,""],["",-99.18581,19.37491,""],["",-99.18055,19.37427,""],["",-99.17903,19.37365,""],["",-99.17824,19.37316,""],["",-99.17476,19.373,""],["",-99.17247,19.37331,""],["",-99.17164,19.37247,""],["",-99.16981,19.37373,""],["",-99.17015,19.37165,""],["",-99.16707,19.37314,""],["",-99.16565,19.37104,""],["",-99.16454,19.37247,""],["",-99.1615,19.3721,""],["",-99.15859,19.37114,""],["",-99.15743,19.37383,""],["",-99.15662,19.37057,""],["",-99.15866,19.36727,""],["",-99.15549,19.36502,""],["",-99.16438,19.36811,""],["",-99.17216,19.36982,""],["",-99.17385,19.37021,""],["",-99.17614,19.37099,""],["",-99.17762,19.37128,""],["",-99.18447,19.37345,""],["",-99.18161,19.37062,""],["",-99.17958,19.36967,""],["",-99.17942,19.36952,""],["",-99.17747,19.3684,""],["",-99.17527,19.36782,""],["",-99.17058,19.3671,""],["",-99.16739,19.36704,""],["",-99.16299,19.36496,""],["",-99.16039,19.3634,""],["",-99.15833,19.36306,""],["",-99.15498,19.36205,""],["",-99.16239,19.36125,""],["",-99.17077,19.36355,""],["",-99.17118,19.3637,""],["",-99.1779,19.36623,""],["",-99.17598,19.36492,""],["",-99.17445,19.36473,""],["",-99.17268,19.36204,""],["",-99.17147,19.36179,""],["",-99.16772,19.36121,""],["",-99.16506,19.35986,""],["",-99.16209,19.35958,""],["",-99.15944,19.35947,""],["",-99.1561,19.35857,""],["",-99.17685,19.41888,""],["",-99.14447,19.42661,""],["",-99.17439,19.42028,""],["",-99.15224,19.43833,""],["451",-99.2013,19.42885,"CE-451 Campos El\u00edseos-Goldsmith"],["",-99.17986,19.43587,""],["453",-99.20374,19.42484,"CE-453 Pedregal-Teapa"],["454",-99.20424,19.42591,"CE-454 Montes Urales-Monte Pelvoux"],["455",-99.2033,19.42631,"CE-455 Pedregal-Ferrocarril De Cuernavaca"],["456",-99.20841,19.42752,"CE-456 Alpes-Montes Escandinavos"],["",-99.21285,19.42703,""],["458",-99.2066,19.42868,"CE-458 Montes Urales-Volc\u00e1n"],["459",-99.20716,19.42932,"CE-459 Volc\u00e1n-Montes Urales"],["",-99.20793,19.43716,""],["",-99.21003,19.44011,""],["462",-99.2052,19.44234,"CE-462 Presa Falc\u00f3n-Presa Danxh\u00f3"],["463",-99.20281,19.44324,"CE-463 Lago Andr\u00f3maco-Lago Zurich"],["464",-99.19984,19.44242,"CE-464 Mateo Alem\u00e1n-Prolongaci\u00f3n Moliere"],["",-99.19408,19.44504,""],["",-99.19083,19.44269,""],["",-99.18678,19.4404,""],["",-99.17957,19.43725,""],["",-99.17309,19.43418,""],["",-99.17388,19.43504,""],["",-99.17489,19.43629,""],["",-99.17711,19.43767,""],["",-99.17519,19.43814,""],["",-99.17755,19.43898,""],["",-99.18107,19.43925,""],["",-99.18443,19.44213,""],["",-99.18174,19.44091,""],["",-99.17696,19.44082,""],["",-99.17966,19.44443,""],["",-99.18165,19.44607,""],["",-99.18246,19.44937,""],["",-99.17839,19.44483,""],["",-99.17759,19.44304,""],["",-99.17456,19.44046,""],["",-99.1727,19.43851,""],["",-99.16957,19.43733,""],["",-99.16748,19.44173,""],["",-99.17031,19.44481,""],["",-99.17598,19.44638,""],["",-99.17962,19.44902,""],["",-99.17666,19.44946,""],["",-99.17343,19.44915,""],["",-99.1704,19.44592,""],["",-99.16743,19.44405,""],["",-99.16693,19.44553,""],["",-99.17025,19.44904,""],["",-99.17016,19.45269,""],["",-99.16646,19.45315,""],["",-99.16597,19.45599,""],["",-99.16934,19.45655,""],["",-99.17259,19.45426,""],["",-99.17464,19.45343,""],["",-99.17513,19.45557,""],["",-99.17906,19.45534,""],["",-99.18137,19.45532,""],["",-99.18511,19.45955,""],["",-99.1883,19.46029,""],["",-99.18367,19.46236,""],["",-99.18178,19.45969,""],["",-99.17829,19.46215,""],["",-99.18228,19.46394,""],["",-99.18618,19.46564,""],["",-99.18983,19.46958,""],["",-99.18851,19.47049,""],["",-99.18408,19.46962,""],["",-99.1803,19.46669,""],["",-99.1792,19.46538,""],["",-99.17739,19.46832,""],["",-99.17724,19.46489,""],["",-99.17832,19.4707,""],["",-99.17306,19.46642,""],["",-99.17005,19.4706,""],["",-99.16529,19.47111,""],["",-99.16727,19.46812,""],["",-99.16562,19.4683,""],["",-99.16293,19.46695,""],["",-99.16318,19.46483,""],["",-99.16045,19.46496,""],["",-99.16673,19.46554,""],["",-99.16948,19.4645,""],["",-99.17428,19.46036,""],["",-99.17115,19.46084,""],["",-99.16727,19.46049,""],["",-99.1645,19.45877,""],["",-99.16224,19.46177,""],["536",-99.15922,19.45888,"CE-536 Fresno - Eulalia Guzm\u00e1n (Eje 2 Norte)"],["537",-99.15946,19.45754,"CE-537 Fresno - Clavel"],["",-99.16313,19.45378,""],["",-99.15769,19.4551,""],["",-99.15247,19.45397,""],["",-99.15801,19.45272,""],["",-99.15458,19.45184,""],["",-99.15738,19.45051,""],["",-99.16314,19.44977,""],["",-99.15995,19.4491,""],["",-99.15682,19.44876,""],["",-99.15544,19.44748,""],["",-99.15431,19.44703,""],["",-99.15713,19.44504,""],["",-99.16138,19.44595,""],["",-99.16488,19.44358,""],["",-99.16245,19.44311,""],["",-99.15933,19.442,""],["",-99.15564,19.44175,""],["",-99.15617,19.44022,""],["",-99.13494,19.42306,""],["",-99.13594,19.41981,""],["",-99.13987,19.4223,""],["",-99.141,19.42003,""],["",-99.14341,19.4216,""],["",-99.14796,19.42367,""],["",-99.14682,19.42037,""],["",-99.14978,19.41944,""],["",-99.15323,19.41951,""],["",-99.15279,19.41767,""],["",-99.14954,19.41624,""],["",-99.14565,19.41713,""],["",-99.1446,19.41801,""],["",-99.14123,19.41571,""],["",-99.14097,19.41759,""],["",-99.13491,19.41622,""],["",-99.13689,19.41468,""],["",-99.13872,19.41285,""],["",-99.1409,19.41177,""],["",-99.14348,19.41324,""],["",-99.14803,19.41346,""],["",-99.15314,19.41161,""],["",-99.15113,19.40865,""],["",-99.14498,19.41088,""],["",-99.14164,19.40982,""],["",-99.13565,19.4114,""],["",-99.13589,19.40948,""],["",-99.13776,19.40809,""],["",-99.14383,19.40697,""],["",-99.14316,19.40536,""],["",-99.13878,19.40633,""],["",-99.13695,19.40467,""],["",-99.13748,19.40117,""],["",-99.13773,19.39859,""],["",-99.14062,19.39917,""],["",-99.14298,19.40209,""],["",-99.14514,19.39966,""],["",-99.14795,19.40102,""],["",-99.15331,19.40221,""],["",-99.15511,19.39698,""],["",-99.15505,19.39521,""],["",-99.15121,19.39886,""],["",-99.15201,19.3931,""],["",-99.14833,19.39814,""],["",-99.15054,19.39246,""],["",-99.14534,19.39589,""],["",-99.14619,19.39252,""],["",-99.14329,19.39442,""],["",-99.14297,19.39094,""],["",-99.13948,19.39506,""],["",-99.13895,19.39497,""],["",-99.13895,19.39091,""],["",-99.13977,19.38843,""],["",-99.13982,19.38462,""],["",-99.14371,19.38717,""],["",-99.14634,19.38751,""],["",-99.14845,19.38815,""],["",-99.15111,19.39002,""],["",-99.15635,19.38929,""],["",-99.15388,19.38748,""],["",-99.15359,19.38497,""],["",-99.15052,19.38459,""],["",-99.14809,19.38182,""],["",-99.1458,19.38128,""],["",-99.143,19.3818,""],["",-99.14094,19.37946,""],["",-99.144,19.37835,""],["",-99.14412,19.37552,""],["",-99.14812,19.37752,""],["",-99.15006,19.37944,""],["",-99.15399,19.38211,""],["",-99.15659,19.38261,""],["628",-99.15841,19.37828,"CE-628 Tenayuca - Chichen Itz\u00e1"],["",-99.15587,19.37637,""],["",-99.15295,19.37568,""],["",-99.14921,19.37291,""],["",-99.15158,19.37089,""],["",-99.14636,19.37217,""],["",-99.14587,19.37013,""],["",-99.14229,19.37059,""],["",-99.14284,19.36713,""],["",-99.14441,19.36576,""],["",-99.14387,19.36174,""],["",-99.14699,19.36453,""],["",-99.14879,19.36746,""],["",-99.15188,19.36816,""],["",-99.15054,19.36411,""],["",-99.1488,19.36232,""],["",-99.15062,19.36137,""],["",-99.15273,19.35863,""],["",-99.1475,19.36054,""],["",-99.14443,19.35926,""],["",-99.1478,19.35441,""],["",-99.14679,19.35072,""],["",-99.14939,19.35581,""],["",-99.15094,19.35158,""],["",-99.15361,19.35488,""],["",-99.15327,19.35669,""],["",-99.15746,19.35594,""],["",-99.1602,19.35709,""],["",-99.16244,19.35431,""],["",-99.16379,19.35744,""],["",-99.16561,19.35534,""],["",-99.16946,19.35649,""],["",-99.17011,19.358,""],["",-99.17177,19.35675,""],["",-99.17516,19.36204,""],["",-99.17542,19.3548,""],["",-99.17899,19.35554,""],["",-99.178,19.3589,""],["",-99.17743,19.36149,""],["667",-99.18079,19.36396,"CE-667 Hermes - Mosqueta"],["",-99.18173,19.36752,""],["",-99.18736,19.37077,""],["",-99.18499,19.3676,""],["671",-99.18629,19.36458,"CE-671 Plateros - Jose Mar\u00eda Velasco"],["672",-99.18289,19.36302,"CE-672 Jos\u00e9 Mar\u00eda Velasco - Damas"],["673",-99.18696,19.36315,"CE-673 Miguel Nore\u00f1a - Jos\u00e9 Mar\u00eda Ibarrar\u00e1n"],["",-99.18681,19.36185,""],["",-99.18896,19.36253,""],["",-99.18811,19.35824,""],["677",-99.1845,19.35904,"CE-677  Juan Pablo II - Av. de los Insurgentes Sur"],["678",-99.18293,19.35886,"CE-678 Francia - Tecoyotitla"],["",-99.18464,19.35489,""],["",-99.18823,19.3667,""],["681",-99.18914,19.35584,"CE-681 Guty C\u00e1rdenas - Ricardo Castro"],["682",-99.18955,19.35353,"CE-682 Manuel M. Ponce - Fernando M. Villalpando"],["683",-99.18722,19.35038,"CE-683 Pedro Luis Ogaz\u00f3n-Insurgentes Sur"],["684",-99.18477,19.35159,"CE-684 Vito Alessio Robles - Tecoyotitla"],["",-99.1869,19.3477,""],["",-99.17839,19.3522,""],["687",-99.17907,19.34931,"CE-687 Francisco Sosa - Panzacola"],["688",-99.17879,19.34698,"CE-688 Panzacola - Miguel \u00c1ngel de Quevedo"],["",-99.17545,19.35143,""],["",-99.17297,19.34597,""],["",-99.17083,19.34728,""],["",-99.16965,19.34915,""],["",-99.16491,19.35253,""],["",-99.16375,19.35324,""],["",-99.16225,19.35214,""],["",-99.16457,19.35158,""],["",-99.16492,19.34928,""],["",-99.16358,19.34478,""],["",-99.16228,19.34749,""],["",-99.16002,19.35006,""],["",-99.15798,19.35205,""],["",-99.15857,19.34725,""],["",-99.15538,19.35078,""],["",-99.1577,19.34484,""],["",-99.15593,19.34411,""],["",-99.15244,19.3475,""],["",-99.14906,19.34808,""],["",-99.14567,19.34642,""],["",-99.14999,19.34427,""],["",-99.19251,19.4168,""],["",-99.19198,19.41411,""]], hours=[[[108,48,48],[108,48,48],[108,20,20],[108,3,3],[115,14,8],[120,15,8],[120,12,12],[120,18,18],[117,24,24],[120,19,19],[119,36,34],[120,11,9],[120,27,27],[120,46,46],[120,41,41],[120,38,34],[120,17,17],[120,12,12],[119,12,12]],[[120,51,30],[120,9,1],[120,0,0],[120,0,0],[120,0,0],[120,0,0],[120,0,0],[120,0,0],[117,0,0],[120,3,3],[119,28,17],[120,15,8],[120,59,49],[120,65,48],[120,58,38],[120,52,27],[120,27,15],[120,42,15],[119,53,25]],[[119,61,12],[120,60,12],[120,25,12],[120,8,2],[120,2,2],[120,0,0],[120,0,0],[120,0,0],[117,0,0],[120,0,0],[119,6,0],[120,8,4],[120,22,3],[120,49,15],[120,45,15],[120,50,12],[120,33,9],[120,24,12],[119,47,12]],[[120,84,84],[120,66,66],[120,19,19],[120,0,0],[120,0,0],[120,0,0],[120,0,0],[120,0,0],[117,0,0],[120,1,1],[119,1,1],[120,8,8],[120,50,50],[120,74,74],[120,62,62],[120,61,61],[120,40,40],[120,75,75],[119,82,82]],[[83,56,56],[104,37,37],[117,19,19],[120,0,0],[120,0,0],[120,0,0],[120,0,0],[120,0,0],[117,0,0],[120,0,0],[119,4,0],[120,0,0],[120,16,16],[120,68,63],[120,67,60],[120,61,58],[120,23,23],[120,34,34],[119,62,62]],[[120,17,0],[120,5,0],[120,9,2],[120,19,11],[120,18,6],[120,3,0],[120,0,0],[120,0,0],[117,2,2],[120,16,16],[119,17,10],[120,13,5],[120,7,2],[120,0,0],[120,4,1],[120,15,3],[120,19,0],[120,2,0],[119,12,0]],[[120,48,17],[120,11,0],[120,0,0],[120,0,0],[120,0,0],[120,0,0],[120,0,0],[120,0,0],[117,0,0],[120,2,0],[119,11,3],[120,5,5],[120,35,34],[120,52,41],[120,48,34],[120,49,23],[120,25,16],[120,39,28],[119,60,35]],[[96,35,35],[96,10,10],[96,0,0],[96,0,0],[96,0,0],[96,0,0],[96,0,0],[96,0,0],[93,0,0],[96,0,0],[95,0,0],[102,5,5],[108,24,24],[108,52,52],[108,48,47],[108,38,37],[108,17,17],[108,31,31],[107,43,43]],[[119,35,35],[120,15,15],[120,0,0],[120,0,0],[120,0,0],[120,0,0],[120,0,0],[120,0,0],[117,0,0],[120,0,0],[119,3,3],[120,17,17],[120,36,36],[120,61,61],[120,64,64],[120,51,48],[120,29,29],[120,29,29],[119,29,29]],[[120,0,0],[120,9,9],[120,2,2],[120,2,2],[120,7,7],[120,1,1],[120,2,0],[120,6,6],[117,3,3],[120,4,4],[119,4,4],[120,13,13],[120,28,26],[120,11,10],[120,8,8],[120,5,5],[120,7,7],[120,6,6],[119,0,0]],[[108,0,0],[108,0,0],[108,0,0],[108,0,0],[108,0,0],[108,0,0],[108,9,0],[108,8,1],[105,16,4],[108,6,2],[114,7,2],[120,7,4],[120,17,11],[120,14,8],[120,5,3],[120,0,0],[120,0,0],[120,0,0],[119,0,0]],[[120,39,30],[120,1,1],[120,0,0],[120,0,0],[120,0,0],[120,0,0],[120,0,0],[120,0,0],[117,0,0],[120,0,0],[119,4,4],[120,1,1],[120,12,12],[120,45,45],[120,47,47],[120,27,26],[120,11,11],[120,13,13],[119,21,21]],[[108,50,23],[108,10,0],[108,0,0],[108,0,0],[116,0,0],[120,0,0],[120,0,0],[120,0,0],[117,2,0],[120,0,0],[119,1,0],[120,3,3],[120,28,28],[120,59,59],[120,49,48],[120,48,35],[120,18,9],[120,47,22],[119,54,21]],[[120,0,0],[120,0,0],[120,2,2],[120,8,8],[120,8,6],[120,10,10],[120,15,15],[120,7,7],[117,9,9],[120,6,6],[119,2,2],[120,8,8],[120,2,2],[120,1,1],[120,0,0],[120,7,7],[120,5,5],[120,4,3],[119,0,0]],[[120,22,22],[120,0,0],[120,0,0],[120,0,0],[120,0,0],[120,0,0],[120,0,0],[120,0,0],[117,0,0],[120,0,0],[119,0,0],[120,2,2],[120,14,14],[120,49,49],[120,33,33],[120,31,31],[120,22,22],[120,34,34],[119,46,46]],[[84,1,1],[94,0,0],[96,0,0],[96,0,0],[96,0,0],[102,0,0],[108,0,0],[108,0,0],[105,0,0],[108,1,0],[108,3,3],[108,7,7],[108,1,1],[108,3,3],[108,4,4],[108,4,4],[108,13,13],[108,10,10],[107,5,5]],[[108,16,16],[108,0,0],[108,0,0],[117,5,5],[120,0,0],[120,0,0],[120,0,0],[120,0,0],[117,0,0],[120,2,2],[119,7,7],[120,0,0],[120,1,1],[120,20,20],[120,12,12],[120,22,22],[120,17,17],[120,15,15],[119,18,18]],[[96,10,10],[96,4,4],[96,0,0],[96,0,0],[106,0,0],[108,0,0],[108,0,0],[113,0,0],[117,0,0],[120,0,0],[119,0,0],[120,10,10],[120,26,26],[120,36,36],[120,30,30],[120,17,17],[120,19,19],[120,12,12],[119,17,15]],[[108,0,0],[108,0,0],[108,0,0],[108,4,4],[108,5,5],[108,10,10],[118,9,9],[120,25,25],[117,16,16],[120,7,7],[119,7,7],[120,2,2],[120,1,1],[120,0,0],[120,0,0],[120,2,2],[120,1,1],[120,3,3],[119,0,0]],[[120,23,23],[120,13,13],[120,8,8],[120,0,0],[120,0,0],[120,0,0],[120,0,0],[120,0,0],[117,0,0],[120,0,0],[119,0,0],[120,0,0],[120,23,23],[120,27,27],[120,9,9],[120,3,3],[120,11,11],[120,12,12],[119,12,12]]]
+const byId=new Map(coords.filter(c=>c[0]).map(c=>[c[0],c]))
+const groups=hours.map((_,i)=>origins.filter(r=>r[0]===i+1&&r[1]===500).map(r=>byId.get(r[2])))
+const avg=(a,k)=>a.reduce((s,p)=>s+p[k],0)/a.length
+const centers=groups.map(g=>['',avg(g,1),avg(g,2)])
+const pad=n=>String(n).padStart(2,'0')
+let zoom=false, pins=[]
+const hourLabel=h=>pad(h)+':00 – '+pad(h)+':59'
+const percent=([n,e])=>(100*e/n).toFixed(1)+' %'
+function drawNetwork(z,t){
+ const focus=centers[z],w=490,h=432,km=zoom?3.5:15.8
+ const scale=h/km
+ const mid=zoom?focus:['',(Math.min(...coords.map(p=>p[1]))+Math.max(...coords.map(p=>p[1])))/2,19.40756]
+ const project=p=>[w/2+(p[1]-mid[1])*104.97*scale,h/2-(p[2]-mid[2])*111.2*scale]
+ const dot=([x,y],r,c,more='')=>'<circle cx="'+x.toFixed(2)+'" cy="'+y.toFixed(2)+'" r="'+r+'" fill="'+c+'" '+more+'/>'
+ let s=''
+ for(let x=w/2%scale;x<w;x+=scale)s+='<path d="M'+x+' 0v432" stroke="#ffffff11"/>'
+ for(let y=h/2%scale;y<h;y+=scale)s+='<path d="M0 '+y+'h490" stroke="#ffffff11"/>'
+ s+=coords.map(p=>dot(project(p),zoom?4:2.3,'#97b6a8')).join('')
+ pins=centers.map((p,i)=>[...project(p),i])
+ const mark=([x,y,i])=>{
+   const [n,e]=hours[i][t],r=4+Math.sqrt(e/n)*(zoom?26:8)
+   const tip='Zona '+(i+1)+' · '+percent([n,e])
+   return '<g><title>'+tip+'</title>'+dot([x,y],r.toFixed(2),i===z?'#ffb37a':'#c3f67b','fill-opacity=".82" stroke="#09211f" stroke-width="1.5"')+
+    (i===z?dot([x,y],r+4,'none','stroke="white" stroke-width="2"'):'')+'</g>'
+ }
+ s+=pins.filter(p=>p[2]!==z).map(mark).join('')+mark(pins[z])
+ let [x,y]=pins[z],tx=x<245?8:352,ty=Math.max(52,Math.min(y-31,355))
+ s+='<g fill="white" font-family="Consolas,monospace" font-size="16"><path stroke="white" d="M'+x+' '+y+'L'+(x<245?tx+130:tx)+' '+(ty+14)+'"/><rect x="'+tx+'" y="'+ty+'" width="130" height="28" rx="5" fill="#fff8df"/><text x="'+(tx+8)+'" y="'+(ty+20)+'" fill="#102f2b">Z'+pad(z+1)+' · '+percent(hours[z][t])+'</text>'
+ s+='<text x="455" y="28">N</text><path d="M460 35l-7 20 7-5 7 5Z"/><path stroke="white" stroke-width="3" d="M16 408v6h'+scale*(zoom ? 0.5 : 2)+'v-6" fill="none"/><text x="16" y="400">'+(zoom?'500 m':'2 km')+'</text></g>'
+ $('plane').innerHTML=s
+}
+function drawHour(){
+ const z=+$('zone').value-1,h=+$('hour').value,t=h-5
+ const [n,e,d]=hours[z][t]
+ $('clock').textContent=hourLabel(h)+' · CDMX'
+ $('time').value=h
+ $('time').setAttribute('aria-valuetext',hourLabel(h))
+ $('street').textContent=groups[z].map(p=>p[3].replace(/^CE-/, '')).join(' · ')
+ $('rate').innerHTML='<b class="num">'+percent([n,e])+'</b><span>Zona '+(z+1)+' sin bicicletas en '+e+' de '+n+' lecturas válidas a esta hora.</span>'
+ $('disabled').textContent='En '+d+' de esas '+e+' lecturas había bicis inhabilitadas. De 120 capturas previstas, '+(120-n)+' no se pudieron evaluar.'
+ $('bars').innerHTML=hours[z].map(([n,e],i)=>'<button type="button" tabindex="-1" aria-label="'+hourLabel(i+5)+' · '+percent([n,e])+'" title="'+hourLabel(i+5)+' · '+percent([n,e])+'" aria-pressed="'+(i===t)+'"><i style="height:'+100*e/n+'%"></i></button>').join('')
+ $('ranking').replaceChildren()
+ hours.forEach((series,i)=>{
+   const b=document.createElement('button'), [valid,empty]=series[t]
+   b.textContent='Z'+pad(i+1)+' · '+empty+'/'+valid+' · '+percent(series[t])
+   b.onclick=()=>{changeZone(i+1);$('zone').focus()}
+   $('ranking').append(b)
+ })
+ drawNetwork(z,t)
+}
+function changeZone(id){$('zone').value=id;zone();drawHour()}
+$('plane').onclick=ev=>{
+ const pt=new DOMPoint(ev.clientX,ev.clientY).matrixTransform($('plane').getScreenCTM().inverse())
+ const dist=p=>Math.hypot(pt.x-p[0],pt.y-p[1])
+ const p=pins.slice().sort((a,b)=>dist(a)-dist(b))[0]
+ if(dist(p)<30)changeZone(p[2]+1)
+}
+$('zoom').onclick=()=>{
+ zoom=!zoom;$('zoom').setAttribute('aria-pressed',zoom)
+ $('zoom').textContent=zoom?'Ver toda la red':'Acercar zona';drawHour()
+}
+for(let h=5;h<=23;h++)$('hour').add(new Option(hourLabel(h),h))
+$('hour').value=18
+$('zone').onchange=()=>changeZone($('zone').value)
+$('hour').onchange=drawHour
+$('time').oninput=()=>{$('hour').value=$('time').value;drawHour()}
+$('bars').onclick=ev=>{
+ const i=Array.from($('bars').children).indexOf(ev.target.closest('button'))
+ if(i>=0){$('hour').value=i+5;drawHour()}
+}
+drawHour()
+function chapter(){
+ const page=['#story','#lab','#registry'].includes(location.hash)?location.hash:'#atlas'
+ document.querySelectorAll('nav a').forEach(a=>{
+   const active=a.hash===page
+   $(a.hash.slice(1)).hidden=!active
+   if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')
+ })
+ window.scrollTo(0,0)
+}
+window.addEventListener('hashchange',chapter)
+chapter()
+
+</script>
+<script>
+/* Modelo de investigación sintético. Las políticas solo reciben el historial permitido. */
+const Lab=(()=>{
+'use strict'
+const sites='ABCDEFGHIJ',policies=['H','R25','U','E','T','R10','R50'],zeros=(n=10)=>Array(n).fill(0),sum=x=>x.reduce((s,y)=>s+y,0)
+const scenarios={
+ base:{title:'Demanda alta',p:.5,limit:6},
+ baja:{title:'Demanda baja',p:.5,low:true,limit:6},
+ falla:{title:'Cierre parcial de A',p:.5,close:45,limit:6},
+ mezcla:{title:'Regresos mixtos',p:.5,mix:.2,limit:6},
+ aislada:{title:'Sin sustitución',p:0,limit:6},
+ total:{title:'Sustitución total',p:1,limit:6},
+ fijo:{title:'Sin rebalanceo',p:.5,limit:0},
+ libre:{title:'Hasta 60 traslados',p:.5,limit:60}
+}
+function rng(seed){return ()=>{let t=seed=(seed+0x6D2B79F5)|0;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}}
+function means(c){let x=c.low?3:12;return [x,5,x,5,8,8,6,6,4,4]}
+function generate(c,seed,days=42){
+ const mu=means(c),out=[]
+ for(let j=0;j<days;j++){
+  const sub=k=>rng(Math.imul(seed,2654435761)^Math.imul(j+1,19349663)^Math.imul(k+1,83492791)),tie=sub(10)
+  let events=[]
+  for(let i=0;i<10;i++){
+   let rand=sub(i),t=0
+   for(;;){
+    t+=-Math.log(1-rand())*120/mu[i]
+    if(t>=120)break
+    const u=rand()
+    events.push({i,t,d:u<.4?0:u<.7?1:u<.9?2:3,at:t+8+8*rand(),walk:rand(),mix:rand(),to:Math.floor(10*rand())})
+   }
+  }
+  events.sort((a,b)=>a.t-b.t)
+  const order=events.map((_,i)=>i).sort((i,k)=>events[i].at-events[k].at)
+  out.push({events,order,tie:zeros().map(tie)})
+ }
+ return out
+}
+function shares(v){const z=sum(v);return z?v.map(x=>x/z):Array(10).fill(.1)}
+function distribute(w,tie){
+ let q=w.map(x=>Math.floor(x*60+1e-10))
+ let order=zeros().map((_,i)=>i).sort((i,j)=>(Math.round(1e9*(60*w[j]-q[j]))-Math.round(1e9*(60*w[i]-q[i])))||tie[i]-tie[j])
+ for(let i=0,n=60-sum(q);i<n;i++)q[order[i]]++
+ return q
+}
+function plan(rule,history,tie,round=distribute){
+ if(rule==='D1'||rule==='D7')rule=history.length<7+Number(rule[1])?'U':'H'
+ const h=zeros(),e=zeros(),empty=zeros(),s=zeros()
+ for(let j=history.length-7;j<history.length;j++){
+  let a=history[j]
+  for(let i=0;i<10;i++){
+   h[i]+=a.k[i];e[i]+=a.exp[i];empty[i]+=a.dry[i]
+   if(rule==='T')s[i]+=a.want[i]
+  }
+ }
+ let w=shares(h),forecast=h.map(x=>x/7)
+ if(rule==='T'){w=shares(s);forecast=s.map(x=>x/7)}
+ else if(rule==='U'){w=Array(10).fill(.1);forecast=null}
+ else if(rule==='S25'){w=w.map(v=>.75*v+.025);forecast=null}
+ else if(rule==='P'){forecast=h.map(v=>(6+v)/8);w=shares(forecast)}
+ else if(rule==='E'){forecast=e.map((v,i)=>(6+h[i])/(1+v/120));w=shares(forecast)}
+ else if(rule[0]==='R'){
+  let f=Number(rule.slice(1))/100
+  if(sum(empty)>0){let g=shares(empty);w=w.map((v,i)=>v*(1-f)+f*g[i])}
+  forecast=null
+ }
+ return {q:round(w,tie),forecast}
+}
+function move(v,q,limit,tie){
+ let n=0
+ while(n<limit){
+  let lo=0,hi=0
+  for(let i=1;i<10;i++){
+   let d=v[i]-q[i],dl=v[lo]-q[lo],dh=v[hi]-q[hi]
+   if(d<dl||(d===dl&&tie[i]<tie[lo]))lo=i
+   if(d>dh||(d===dh&&tie[i]>tie[hi]))hi=i
+  }
+  if(v[hi]<=q[hi])break
+  v[lo]++;v[hi]--;n++
+ }
+ return n
+}
+function step(c,tape,start,trace=false){
+ const v=start.slice(),close=c.close||0,until=start.map(x=>x?120:0)
+ const want=zeros(),served=zeros(),direct=zeros(),k=zeros(),used=zeros(4),destFull=Array(4).fill(136),back=zeros()
+ let chosen=[],walks=0,divert=0,far=0,legs=0,records=trace?[]:null
+ for(let j=0;j<tape.events.length;j++){
+  const o=tape.events[j],i=o.i
+  want[i]++
+  let r=(v[i]>0&&(i!==0||o.t>=close))?i:-1
+  if(r<0&&o.walk<c.p&&v[i^1]>0&&((i^1)!==0||o.t>=close))r=i^1
+  chosen.push(r)
+  if(trace)records.push({t:o.t,i,r,d:o.d,at:o.at})
+  if(r<0)continue
+  k[r]++;v[r]--;served[i]++;legs++
+  if(r===i)direct[i]++;else walks++
+  if(v[r]===0)until[r]=o.t
+  back[o.mix<(c.mix||0)?o.to:r]++
+ }
+ for(const j of tape.order){
+  if(chosen[j]<0)continue
+  const o=tape.events[j];let d=o.d
+  if(used[d]===17){
+   divert++;d^=1
+   if(used[d]===17){far++;d=used.findIndex(x=>x<17)}
+  }
+  if(d<0)throw Error('No hay anclaje de respaldo')
+  if(++used[d]===17)destFull[d]=o.at
+  if(trace)records[j].dock=d
+ }
+ const exp=until.map((x,i)=>Math.max(0,x-(i===0?close:0)))
+ const dry=exp.map((x,i)=>Math.max(0,120-(i===0?close:0)-x))
+ let noBike=0,noDock=0
+ for(let i=0;i<10;i+=2){
+   // Medida de la unión de intervalos disponibles, A puede abrir tarde.
+   let u=until[i+1];noBike+=120-u-Math.max(0,until[i]-Math.max(u,i===0?close:0))
+ }
+ for(let i=0;i<4;i+=2)noDock+=136-Math.max(destFull[i],destFull[i+1])
+ const end=v.map((x,i)=>x+back[i])
+ if(sum(end)!==60||sum(used)!==legs||sum(k)!==legs||legs!==sum(direct)+walks||v.some(x=>x<0)||used.some(x=>x>17))throw Error('Balance inválido')
+ return {start,end,k,want,served,direct,exp,dry,walks,legs,divert,far,noBike,noDock,used,records}
+}
+function run(c,tape,rule,first=1,trace=-1){
+ const hist=[],mu=means(c),req=zeros(),done=zeros(),dir=zeros(),avgStock=zeros(),avgK=zeros()
+ let v=Array(10).fill(6);v[0]=first;v[2]=12-first
+ let legs=0,walks=0,divert=0,far=0,moves=0,empty=0,full=0,mae=0,errA=0,days=0
+ for(let j=0;j<tape.length;j++){
+  const day=tape[j],decision=j<7?{q:v.slice(),forecast:null}:plan(rule,hist,day.tie,c.round)
+  const m=move(v,decision.q,j<7?0:c.limit,day.tie)
+  const a=step(c,day,v,j===trace)
+  a.moves=m;a.target=decision.q;a.forecast=decision.forecast
+  hist.push(a);v=a.end.slice()
+  if(j<21)continue
+  days++;legs+=a.legs;walks+=a.walks;divert+=a.divert;far+=a.far;moves+=m;empty+=a.noBike;full+=a.noDock
+  for(let i=0;i<10;i++){
+   req[i]+=a.want[i];done[i]+=a.served[i];dir[i]+=a.direct[i];avgStock[i]+=a.start[i];avgK[i]+=a.k[i]
+   if(a.forecast)mae+=Math.abs(a.forecast[i]-mu[i])
+  }
+  if(a.forecast)errA+=Math.abs(a.forecast[0]-mu[0])
+ }
+ let total=sum(req),service=req.map((x,i)=>100*done[i]/x)
+ const score={viajes:legs/days,solicitudes:total/days,servicio:100*legs/total,peor:Math.min(...service),A:service[0],C:service[2],directoA:100*dir[0]/req[0],directoC:100*dir[2]/req[2],bicisA:avgStock[0]/days,retirosA:avgK[0]/days,movimientos:moves/days,sustitutos:walks/days,desvios:divert/days,fuera:far/days,min_sin_bici:empty/days/5,min_sin_anclaje:full/days/2,mae:hist.at(-1).forecast?mae/days/10:null,errorA:hist.at(-1).forecast?errA/days:null}
+ return {hist,score}
+}
+return {sites,scenarios,policies,means,generate,run,step,distribute,plan,move}
+})()
+if(typeof module!=='undefined')module.exports=Lab
+
+</script>
+<script>
+const reference=[{"rule":"H","start":1,"viajes":53.8299524,"movimientos":0.6778571,"desvios":7.1644286,"min_sin_bici":16.5530826,"brecha":44.5151158,"A1":44.8659032,"A11":89.381019,"parejo":55.4932381},{"rule":"R25","start":1,"viajes":55.2209048,"movimientos":1.4212857,"desvios":8.0601429,"min_sin_bici":18.1346901,"brecha":0.1142435,"A1":76.3838344,"A11":76.4980779,"parejo":55.2281905},{"rule":"U","start":1,"viajes":52.8681905,"movimientos":0.0,"desvios":6.4572381,"min_sin_bici":18.2805636,"brecha":0.0,"A1":64.1781349,"A11":64.1781349,"parejo":52.8681905},{"rule":"D1","start":501,"viajes":54.6054762,"movimientos":0.605619,"desvios":7.6436667,"min_sin_bici":17.7423478,"brecha":29.8580454,"A1":57.8057453,"A11":87.6637907},{"rule":"D7","start":501,"viajes":55.405619,"movimientos":0.5700952,"desvios":8.1766667,"min_sin_bici":18.7448316,"brecha":0.0,"A1":78.1346116,"A11":78.1346116}]
+const policyText={
+ D1:'Solo el día 8 se reparten seis bicis por origen. El día 9 vuelve la regla de retiros de los siete días previos.',
+ D7:'Del día 8 al 14 se reparten seis bicis por origen. El día 15 vuelve la regla histórica con toda la ventana renovada.',
+ H:'Desde el día 8, el objetivo de cada origen es proporcional a sus retiros en los siete días previos.',
+ R25:'Desde el día 8 se ponderan los retiros al 75 % y los minutos sin bicicletas al 25 %. Sin minutos vacíos solo cuentan los retiros.',
+ U:'Desde el día 8, el objetivo es seis bicicletas en cada origen todas las mañanas.'
+}
+let traces
+function resetLab(){
+ const key=$('policy').value,seed=+$('seed').value
+ const tape=Lab.generate(Lab.scenarios.base,seed)
+ traces=[1,11].map(first=>Lab.run(Lab.scenarios.base,tape,key,first).hist)
+ $('ruleInfo').textContent=policyText[key]
+ const c=reference.find(r=>r.rule===key)
+ $('means').innerHTML=[[c.brecha.toFixed(2)+' pp','brecha de servicio en A'],[c.viajes.toFixed(2),'viajes por mañana en la red'],[c.movimientos.toFixed(2),'traslados por mañana en la red']].map(([v,t])=>'<div><b>'+v+'</b>'+t+'</div>').join('')
+ $('cohort').textContent=$('policy').selectedOptions[0].text+' · Semillas '+c.start+' a '+(c.start+499)+'. Servicio en A de '+c.A1.toFixed(2)+' % al iniciar con una y '+c.A11.toFixed(2)+' % al iniciar con once. La semilla individual solo cambia la gráfica superior.'
+ dayView()
+}
+function dayView(){
+ const d=+$('day').value,k=d-1,key=$('policy').value
+ const now=traces.map(h=>h[k]),[a,b]=now
+ $('daytitle').textContent='Día '+d+' de 42'
+ document.querySelectorAll('[data-day]').forEach(btn=>btn.setAttribute('aria-pressed',+btn.dataset.day===d))
+ $('trial').textContent='Día '+d+' · Semilla '+$('seed').value+' · Una trayectoria por red'
+ $('wants').textContent=a.want[0]+(a.want[0]===1?' solicitud en A':' solicitudes en A')
+ $('cards').innerHTML=now.map((r,i)=>'<div class="card"><b>'+(i?'Inicio con 11':'Inicio con 1')+'</b><strong class="big">'+r.start[0]+'</strong>al abrir hoy en A<p class="rule">'+r.direct[0]+' atendidas en A<br>'+(r.served[0]-r.direct[0])+' vía B<br>'+(r.want[0]-r.served[0])+' sin servicio</p><p class="rule">'+r.k[0]+' retiros en A<br>'+r.moves+' traslados en la red</p></div>').join('')
+ let hint='Las redes conservan su inventario inicial hasta el día 7. Los retiros de esta semana alimentan las decisiones posteriores.'
+ if(d>=8){
+   const uniform=key==='U'||key==='D1'&&d===8||key==='D7'&&d<15
+   if(uniform)hint='Ambas redes abren con seis bicis en cada origen. '+(key==='D1'?'Avanza al día 9. Seis de los siete días que usará la regla todavía son distintos.':'Las mismas solicitudes encuentran el mismo inventario.')
+   else{
+     const pickups=traces.map(h=>h.slice(k-7,k).reduce((n,r)=>n+r.k[0],0))
+     hint='En los siete días previos, A registró '+pickups[0]+' y '+pickups[1]+' retiros. Las cuotas de hoy son '+a.target[0]+' y '+b.target[0]+'. '
+     hint+=key==='D7'?'Las historias que usa la regla ya son idénticas.':key==='D1'&&d===9?'La mañana uniforme del día 8 igualó las bicis. Quedaron seis días de historia diferente.':'La red puede mover hasta seis bicicletas por mañana para acercarse a sus cuotas.'
+   }
+ }
+ $('memory').textContent=hint
+ const x=i=>28+10.2*i,top=Math.max(14,...traces.flatMap(h=>h.map(r=>r.start[0]))),y=n=>186-163*n/top
+ let svg='<g font-family="Consolas,monospace" font-size="14" fill="white">'
+ for(const n of [0,6,top])svg+='<path stroke="#607773" d="M26 '+y(n)+'H452"/><text x="2" y="'+(y(n)+4)+'">'+n+'</text>'
+ for(const n of [1,8,15,22,29,36,42])svg+='<text x="'+x(n-1)+'" text-anchor="middle" y="211">'+n+'</text>'
+ svg+='<path stroke="white" d="M'+x(k)+' 8V188"/>'
+ traces.forEach((h,i)=>{
+  const color=i?'#8af2c8':'#ffad75'
+  svg+='<polyline points="'+h.map((r,j)=>x(j)+','+y(r.start[0])).join(' ')+'" stroke="'+color+'" fill="none" stroke-width="'+(i?3:4)+'" '+(i?'stroke-dasharray="5 4"':'')+'/><circle cx="'+x(k)+'" cy="'+y(h[k].start[0])+'" r="'+(i?4:8)+'" fill="'+color+'" stroke="#242c2c"/>'
+ })
+ $('curve').innerHTML=svg+'</g>'
+}
+document.querySelectorAll('[data-day]').forEach(btn=>btn.onclick=()=>{$('day').value=btn.dataset.day;dayView()})
+$('day').oninput=dayView
+$('seed').onchange=resetLab
+$('policy').onchange=resetLab
+resetLab()
+</script>
+</html>

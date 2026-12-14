@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 322" role="img" aria-labelledby="title description">
+<title id="title">La memoria del reparto · Inventario de A</title>
+<desc id="description">Simulación de dos redes con las mismas solicitudes. Una y once bicicletas al abrir el día 7, seis en ambas el día 8, dos y once al volver al reparto histórico el día 9.</desc>
+<rect width="1000" height="322" rx="20" fill="#112f2c"/>
+<g font-family="Arial, sans-serif" fill="#fff">
+<text x="38" y="50" font-size="21" fill="#bcf774" letter-spacing="2">ECOBICI / CDMX</text>
+<text x="38" y="113" font-size="44" font-family="Georgia,serif">La memoria</text>
+<text x="38" y="161" font-size="44" font-family="Georgia,serif">del reparto</text>
+<text x="38" y="218" font-size="21">Bicicletas al abrir en A</text>
+<text x="38" y="270" fill="#ffbc89" font-size="18">Red sintética · Semilla 501</text>
+<path d="M355 38V282" stroke="#71968b"/>
+<g text-anchor="middle" font-size="20">
+<text x="476" y="53">Día 7</text><text x="675" y="53">Día 8</text><text x="875" y="53">Día 9</text>
+<path d="M476 90L675 158L875 90" fill="none" stroke="#8af2c8" stroke-dasharray="10 6" stroke-width="5"/>
+<path d="M476 226L675 158L875 212.4" fill="none" stroke="#ffad75" stroke-width="5"/>
+<g fill="#8af2c8"><circle cx="476" cy="90" r="21"/><circle cx="875" cy="90" r="21"/></g>
+<g fill="#ffad75"><circle cx="476" cy="226" r="21"/><circle cx="875" cy="212.4" r="21"/></g>
+<circle cx="675" cy="158" r="26" fill="white"/>
+<g fill="#112f2c" font-weight="bold"><text x="476" y="97">11</text><text x="875" y="97">11</text><text x="476" y="233">1</text><text x="875" y="219">2</text><text x="675" y="165">6</text></g>
+<text x="476" y="278">Inicio desigual</text><text x="675" y="278">Reparto igual</text><text x="875" y="278">Vuelve el historial</text>
+</g></g></svg>
