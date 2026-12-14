@@ -1,0 +1,26 @@
+name: Offline review
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest -v test_audit
+      - run: python build_demo.py
+      - run: git diff --exit-code -- docs/index.html
+      - run: python scripts/verificar_registro.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node lab/verify.cjs
